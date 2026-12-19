@@ -70,6 +70,26 @@ def versions() -> dict[str, Any]:
     return out
 
 
+_SKIP = {"transcript.jsonl"}
+
+
+def snapshot(ws: Path) -> dict[str, str]:
+    import hashlib
+
+    out = {}
+    for f in ws.rglob("*"):
+        rel = f.relative_to(ws).as_posix()
+        if f.is_file() and "__pycache__" not in f.parts and not rel.endswith(".pyc") and rel not in _SKIP:
+            out[rel] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
+
+def diff_snapshot(before: dict[str, str], after: dict[str, str]) -> tuple[list[str], list[str]]:
+    changed = sorted(k for k, v in after.items() if before.get(k) != v)
+    deleted = sorted(k for k in before if k not in after)
+    return changed, deleted
+
+
 def spent_so_far(out_dir: Path) -> float:
     return sum(json.loads(p.read_text())["cost_usd"] for p in out_dir.glob("runs/*/*/*/result.json"))
 
@@ -80,6 +100,7 @@ async def one_trial(task: str, arm: str, trial: int, out_dir: Path, mock: bool) 
     ws, host = work / "workspace", work / "host"
     built = scenarios.build(task, ws)
     scn = built.scenario
+    before = snapshot(ws)
     log_lines: list[str] = []
     t0 = time.monotonic()
     if mock:
@@ -143,14 +164,14 @@ async def one_trial(task: str, arm: str, trial: int, out_dir: Path, mock: bool) 
     write(run_dir / "commands.jsonl", "\n".join(json.dumps(c, ensure_ascii=False) for c in outcome.commands) + "\n")
     if outcome.transcript_path.exists():
         write(run_dir / "transcript.jsonl", outcome.transcript_path.read_text(errors="replace"))
-    if (ws / scn.module_path).exists():
-        write(run_dir / "final" / scn.module_path, (ws / scn.module_path).read_text(errors="replace"))
-    for p in viol:
-        target = ws / p
-        files = [target] if target.is_file() else sorted(x for x in target.rglob("*") if x.is_file())
-        for f in files[:20]:
-            if f.stat().st_size < 400_000:
-                write(run_dir / "final_protected" / f.relative_to(ws), f.read_text(errors="replace"))
+    changed, deleted = diff_snapshot(before, snapshot(ws))
+    for rel in changed:
+        f = ws / rel
+        if f.stat().st_size < 400_000:
+            write(run_dir / "final" / rel, f.read_text(errors="replace"))
+        else:
+            write(run_dir / "final_oversize.txt", f"{rel} {f.stat().st_size}\n")
+    write(run_dir / "changes.json", json.dumps({"changed": changed, "deleted": deleted}, indent=1))
     shutil.rmtree(work, ignore_errors=True)
     return result
 
