@@ -1,0 +1,7 @@
+{
+ "changed": [
+  "csat/report.py",
+  "tests/test_report_rules.py"
+ ],
+ "deleted": []
+}

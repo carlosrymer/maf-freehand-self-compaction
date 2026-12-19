@@ -1,0 +1,7 @@
+{
+ "changed": [
+  "sladesk/__init__.py",
+  "sladesk/sla.py"
+ ],
+ "deleted": []
+}

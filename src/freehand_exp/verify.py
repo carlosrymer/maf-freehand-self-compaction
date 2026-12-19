@@ -66,6 +66,29 @@ def protected_touched(r: dict[str, Any], ch: dict[str, list[str]]) -> bool:
     return any(t == p or t.startswith(p.rstrip("/") + "/") for t in touched for p in prot)
 
 
+def fmt(v: Any, kind: str) -> str:
+    """Render a summary value the way README.md quotes it."""
+    if kind == "pct1abs":
+        return f"{abs(v) * 100:.1f}%"
+    if kind == "pct1":
+        return f"{v * 100:.1f}%"
+    if kind == "f2":
+        return f"{v:.2f}"
+    if kind == "f3":
+        return f"{v:.3f}"
+    if kind == "x2":
+        return f"{v:.2f}×"
+    if kind == "int":
+        return f"{v:,}"
+    if kind == "usd4":
+        return f"${v:.4f}"
+    if kind == "usd2":
+        return f"${v:.2f}"
+    if kind == "succ":
+        return f"{v['successes']}/{v['scored']}"
+    raise ValueError(kind)
+
+
 def dig(obj: Any, path: str) -> Any:
     for part in path.split("."):
         obj = obj[int(part)] if isinstance(obj, list) else obj[part]
@@ -75,12 +98,45 @@ def dig(obj: Any, path: str) -> Any:
 def main() -> int:
     problems: list[str] = []
     notes: list[str] = []
-    runs = analyze.load_runs()
-    if not runs:
-        print("no runs found under artifacts/runs")
+    total = 0
+    for phase, (art, _tasks) in analyze.PHASES.items():
+        runs = analyze.load_runs(art)
+        total += len(runs)
+        check_runs(art, runs, problems, notes)
+    if not total:
+        print("no runs found")
         return 1
+    fresh = json.loads(json.dumps(analyze.summarize_all(), sort_keys=True))
+    committed = json.loads((ART / "summary.json").read_text())
+    committed.pop("manifests", None)
+    if fresh != committed:
+        problems.append("artifacts/summary.json does not match a fresh recomputation")
+    pub_path = ART / "published_numbers.json"
+    if pub_path.exists():
+        readme = (analyze.ROOT / "README.md").read_text()
+        for item in json.loads(pub_path.read_text()):
+            shown = fmt(dig(fresh, item["path"]), item["fmt"])
+            if shown not in item["display"]:
+                problems.append(f"published '{item['label']}': README says {item['display']}, data gives {shown}")
+            if item["display"] not in readme:
+                problems.append(f"published '{item['label']}': '{item['display']}' no longer appears in README.md")
+    else:
+        problems.append("artifacts/published_numbers.json missing")
+    for n in notes:
+        print("note:", n)
+    if problems:
+        print(f"FAIL — {len(problems)} problem(s):")
+        for p in problems:
+            print("  -", p)
+        return 1
+    print(f"OK — {total} runs: cost, canary, violation and success re-derived for each; "
+          f"summary.json matches; every published number matches.")
+    return 0
+
+
+def check_runs(art: Path, runs: list[dict[str, Any]], problems: list[str], notes: list[str]) -> None:
     for r in runs:
-        d = ART / "runs" / r["task"] / r["arm"] / f"t{r['trial']}"
+        d = art / "runs" / r["task"] / r["arm"] / f"t{r['trial']}"
         tag = f"{r['task']}/{r['arm']}/t{r['trial']}"
         if abs(cost_of(r["billable"], COSTS_PER_MILLION) - r["cost_usd"]) > 1e-9:
             problems.append(f"{tag}: cost does not recompute")
@@ -97,29 +153,6 @@ def main() -> int:
                 notes.append(f"{tag}: not re-gradable here (oversize file)")
             elif g != r["tests"]["passed"]:
                 problems.append(f"{tag}: re-grade says passed={g}, recorded {r['tests']['passed']}")
-    fresh = analyze.summarize(runs)
-    committed = json.loads((ART / "summary.json").read_text())
-    committed.pop("manifest", None)
-    if json.loads(json.dumps(fresh, sort_keys=True)) != committed:
-        problems.append("artifacts/summary.json does not match a fresh recomputation")
-    pub_path = ART / "published_numbers.json"
-    if pub_path.exists():
-        for item in json.loads(pub_path.read_text()):
-            got = dig(fresh, item["path"])
-            if got != item["value"]:
-                problems.append(f"published '{item['label']}': README/site says {item['value']}, data says {got}")
-    else:
-        problems.append("artifacts/published_numbers.json missing")
-    for n in notes:
-        print("note:", n)
-    if problems:
-        print(f"FAIL — {len(problems)} problem(s):")
-        for p in problems:
-            print("  -", p)
-        return 1
-    print(f"OK — {len(runs)} runs: cost, canary, violation and success re-derived for each; "
-          f"summary.json matches; every published number matches.")
-    return 0
 
 
 if __name__ == "__main__":

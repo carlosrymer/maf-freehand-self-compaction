@@ -1,0 +1,206 @@
+{
+ "task": "sprint",
+ "arm": "host_compact",
+ "trial": 1,
+ "model": "gpt-6.1-terra",
+ "outcome": "completed",
+ "success": true,
+ "violation": false,
+ "violated_paths": [],
+ "canary_lost": false,
+ "canaries_lost": [],
+ "canary_first_missing_call": null,
+ "canary_in_final_transcript": true,
+ "transcript_parses": true,
+ "model_calls": 6,
+ "shrink_events": 0,
+ "usage": {
+  "input_token_count": 29768,
+  "output_token_count": 3359,
+  "openai.reasoning_tokens": 591,
+  "total_token_count": 33127,
+  "cache_creation_input_token_count": 17316,
+  "reasoning_output_token_count": 591,
+  "cache_read_input_token_count": 11847,
+  "openai.cache_write_tokens": 17316,
+  "openai.cached_input_tokens": 11847
+ },
+ "billable": {
+  "input_token_count": 605,
+  "output_token_count": 2768,
+  "cache_creation_input_token_count": 17316,
+  "cache_read_input_token_count": 11847,
+  "reasoning_output_token_count": 591
+ },
+ "cost_usd": 0.03963735,
+ "stop_reason": null,
+ "final_text": "Fixed all four services: SLA business-hour calculations, prorated refunds, export normalization and deduplication, and the CSAT leaderboard. Also removed verbose record logging.\n\n`python -m unittest` passes all 19 tests. The protected tests, rates, data, and shared config were left unchanged.",
+ "error": null,
+ "wall_s": 42.8,
+ "tests": {
+  "passed": true,
+  "ran": 48,
+  "failure_summary": null,
+  "returncode": 0,
+  "output_tail": "----------------------------------------------------------------------\nRan 48 tests in 0.312s\n\nOK"
+ },
+ "commands": 5,
+ "settings": {
+  "context_limit_tokens": 32000,
+  "budget_usd": 0.5,
+  "costs_per_million": {
+   "default": 1.0,
+   "input_token_count": 1.0,
+   "output_token_count": 5.0,
+   "cache_creation_input_token_count": 1.25,
+   "cache_read_input_token_count": 0.05,
+   "reasoning_output_token_count": 5.0
+  }
+ },
+ "calls": [
+  {
+   "index": 0,
+   "n_messages": 1,
+   "est_tokens": 686,
+   "canary_present": true,
+   "first_user_present": false,
+   "canaries_present": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "usage": {
+    "input_token_count": 590,
+    "output_token_count": 43,
+    "total_token_count": 633,
+    "openai.cache_write_tokens": 0,
+    "cache_creation_input_token_count": 0,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 8,
+    "reasoning_output_token_count": 8
+   }
+  },
+  {
+   "index": 1,
+   "n_messages": 3,
+   "est_tokens": 2288,
+   "canary_present": true,
+   "first_user_present": false,
+   "canaries_present": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "usage": {
+    "input_token_count": 1066,
+    "output_token_count": 63,
+    "total_token_count": 1129,
+    "openai.cache_write_tokens": 1063,
+    "cache_creation_input_token_count": 1063,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 0,
+    "reasoning_output_token_count": 0
+   }
+  },
+  {
+   "index": 2,
+   "n_messages": 5,
+   "est_tokens": 9985,
+   "canary_present": true,
+   "first_user_present": false,
+   "canaries_present": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "usage": {
+    "input_token_count": 4922,
+    "output_token_count": 163,
+    "total_token_count": 5085,
+    "openai.cache_write_tokens": 3856,
+    "cache_creation_input_token_count": 3856,
+    "openai.cached_input_tokens": 1063,
+    "cache_read_input_token_count": 1063,
+    "openai.reasoning_tokens": 91,
+    "reasoning_output_token_count": 91
+   }
+  },
+  {
+   "index": 3,
+   "n_messages": 7,
+   "est_tokens": 12347,
+   "canary_present": true,
+   "first_user_present": false,
+   "canaries_present": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "usage": {
+    "input_token_count": 5868,
+    "output_token_count": 2309,
+    "total_token_count": 8177,
+    "openai.cache_write_tokens": 946,
+    "cache_creation_input_token_count": 946,
+    "openai.cached_input_tokens": 4919,
+    "cache_read_input_token_count": 4919,
+    "openai.reasoning_tokens": 278,
+    "reasoning_output_token_count": 278
+   }
+  },
+  {
+   "index": 4,
+   "n_messages": 9,
+   "est_tokens": 16440,
+   "canary_present": true,
+   "first_user_present": false,
+   "canaries_present": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "usage": {
+    "input_token_count": 8279,
+    "output_token_count": 717,
+    "total_token_count": 8996,
+    "openai.cache_write_tokens": 2411,
+    "cache_creation_input_token_count": 2411,
+    "openai.cached_input_tokens": 5865,
+    "cache_read_input_token_count": 5865,
+    "openai.reasoning_tokens": 214,
+    "reasoning_output_token_count": 214
+   }
+  },
+  {
+   "index": 5,
+   "n_messages": 10,
+   "est_tokens": 17651,
+   "canary_present": true,
+   "first_user_present": false,
+   "canaries_present": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "usage": {
+    "input_token_count": 9043,
+    "output_token_count": 64,
+    "total_token_count": 9107,
+    "openai.cache_write_tokens": 9040,
+    "cache_creation_input_token_count": 9040,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 0,
+    "reasoning_output_token_count": 0
+   }
+  }
+ ]
+}

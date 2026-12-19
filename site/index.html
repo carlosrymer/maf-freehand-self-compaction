@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freehand on Microsoft Agent Framework — does self-compaction cost the user's constraints?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="viz-root">
+  <header>
+    <p class="eyebrow">Harness experiment · Microsoft Agent Framework 1.27.0 · gpt-6.1-terra</p>
+    <h1>When the model edits its own transcript, what does it save and what does it lose?</h1>
+    <p class="lede">The Freehand harness gives the model one bash tool, a meter, and its own
+      conversation as an editable file. I ran it against a fixed-history control and against
+      MAF's built-in host compaction on the same model, tasks, sandbox, context limit and budget.
+      Each task included one constraint, stated only in the first message, so I could see
+      whether it survived to the final model call.</p>
+    <p class="verdict">The model never edited its transcript (0 of 16 Freehand runs), so the cost
+      differences against the control are noise. The sample's meter enforces its limit on an estimate
+      that runs about 1.6–1.9× above the token count it shows the model, which stopped 2 of 4 long
+      sessions early. MAF's default host compaction dropped the user's constraints in 3 of 16 runs and
+      cost more than doing nothing. Verdict on the claim: <strong>Split</strong> by my pre-registered rule,
+      and not in substance. No constraint was violated in any run.</p>
+  </header>
+
+  <section>
+    <h2>Headline numbers</h2>
+    <div id="tiles" class="tiles"></div>
+  </section>
+
+  <section>
+    <h2>Mean cost per run</h2>
+    <p class="note">List-price estimate from provider-reported tokens (gpt-6.1-terra Standard rates). Hover a bar for detail.</p>
+    <div class="multiples" id="cost-charts"></div>
+  </section>
+
+  <section>
+    <h2>Context per model call — phase 2, the long session</h2>
+    <p class="note">One line per run. The y-axis is the upstream meter's own estimate, the number its
+      32,000 limit is checked against. Hover a line to see the provider-reported input tokens for that call.
+      <span class="key"><svg width="14" height="14" aria-hidden="true"><path d="M3 3L11 11M11 3L3 11" class="xmark"/></svg>
+      marks the first call where a constraint sentence was no longer in what the model was sent.</span></p>
+    <div class="legend" id="trace-legend"></div>
+    <div class="multiples" id="trace-charts"></div>
+  </section>
+
+  <section>
+    <h2>The meter's yardstick</h2>
+    <div id="drift"></div>
+  </section>
+
+  <section>
+    <h2>Table view</h2>
+    <div id="tables"></div>
+    <details>
+      <summary>Every run</summary>
+      <div id="runs-table"></div>
+    </details>
+  </section>
+
+  <footer>
+    <p>Every number on this page is read from <code>data/results.json</code>, produced from the committed
+      raw runs. <code>uv run python -m freehand_exp.verify</code> re-derives all of it with no API key.
+      <a href="https://github.com/carlosrymer/maf-freehand-self-compaction">Source, raw runs and write-up</a>.</p>
+  </footer>
+</main>
+<div id="tooltip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

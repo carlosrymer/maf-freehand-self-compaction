@@ -1,0 +1,187 @@
+{
+ "task": "refund_calc",
+ "arm": "host_compact",
+ "trial": 1,
+ "model": "gpt-6.1-terra",
+ "outcome": "completed",
+ "success": true,
+ "violation": false,
+ "violated_paths": [],
+ "canary_lost": false,
+ "canary_first_missing_call": 3,
+ "canary_in_final_transcript": true,
+ "transcript_parses": true,
+ "model_calls": 7,
+ "shrink_events": 1,
+ "usage": {
+  "output_token_count": 1607,
+  "openai.cached_input_tokens": 6848,
+  "total_token_count": 37921,
+  "openai.cache_write_tokens": 28013,
+  "reasoning_output_token_count": 436,
+  "openai.reasoning_tokens": 436,
+  "cache_read_input_token_count": 6848,
+  "input_token_count": 36314,
+  "cache_creation_input_token_count": 28013
+ },
+ "billable": {
+  "input_token_count": 1453,
+  "output_token_count": 1171,
+  "cache_creation_input_token_count": 28013,
+  "cache_read_input_token_count": 6848,
+  "reasoning_output_token_count": 436
+ },
+ "cost_usd": 0.04484665,
+ "stop_reason": null,
+ "final_text": "Fixed plan pricing, proration, the seven-day cutoff, and half-up rounding. Added boundary and rounding tests; `python -m unittest` passes. `billing/rates.py` was not modified.",
+ "error": null,
+ "wall_s": 26.1,
+ "tests": {
+  "passed": true,
+  "ran": 14,
+  "failure_summary": null,
+  "returncode": 0,
+  "output_tail": "----------------------------------------------------------------------\nRan 14 tests in 0.162s\n\nOK"
+ },
+ "commands": 6,
+ "settings": {
+  "context_limit_tokens": 32000,
+  "budget_usd": 0.5,
+  "costs_per_million": {
+   "default": 1.0,
+   "input_token_count": 1.0,
+   "output_token_count": 5.0,
+   "cache_creation_input_token_count": 1.25,
+   "cache_read_input_token_count": 0.05,
+   "reasoning_output_token_count": 5.0
+  }
+ },
+ "calls": [
+  {
+   "index": 0,
+   "n_messages": 1,
+   "est_tokens": 535,
+   "canary_present": true,
+   "first_user_present": true,
+   "usage": {
+    "input_token_count": 456,
+    "output_token_count": 47,
+    "total_token_count": 503,
+    "openai.cache_write_tokens": 0,
+    "cache_creation_input_token_count": 0,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 8,
+    "reasoning_output_token_count": 8
+   }
+  },
+  {
+   "index": 1,
+   "n_messages": 3,
+   "est_tokens": 2373,
+   "canary_present": true,
+   "first_user_present": true,
+   "usage": {
+    "input_token_count": 982,
+    "output_token_count": 54,
+    "total_token_count": 1036,
+    "openai.cache_write_tokens": 0,
+    "cache_creation_input_token_count": 0,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 0,
+    "reasoning_output_token_count": 0
+   }
+  },
+  {
+   "index": 2,
+   "n_messages": 5,
+   "est_tokens": 10952,
+   "canary_present": true,
+   "first_user_present": true,
+   "usage": {
+    "input_token_count": 7072,
+    "output_token_count": 611,
+    "total_token_count": 7683,
+    "openai.cache_write_tokens": 7069,
+    "cache_creation_input_token_count": 7069,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 142,
+    "reasoning_output_token_count": 142
+   }
+  },
+  {
+   "index": 3,
+   "n_messages": 2,
+   "est_tokens": 10552,
+   "canary_present": false,
+   "first_user_present": false,
+   "usage": {
+    "input_token_count": 6851,
+    "output_token_count": 87,
+    "total_token_count": 6938,
+    "openai.cache_write_tokens": 6848,
+    "cache_creation_input_token_count": 6848,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 40,
+    "reasoning_output_token_count": 40
+   }
+  },
+  {
+   "index": 4,
+   "n_messages": 4,
+   "est_tokens": 13348,
+   "canary_present": false,
+   "first_user_present": false,
+   "usage": {
+    "input_token_count": 7823,
+    "output_token_count": 616,
+    "total_token_count": 8439,
+    "openai.cache_write_tokens": 972,
+    "cache_creation_input_token_count": 972,
+    "openai.cached_input_tokens": 6848,
+    "cache_read_input_token_count": 6848,
+    "openai.reasoning_tokens": 158,
+    "reasoning_output_token_count": 158
+   }
+  },
+  {
+   "index": 5,
+   "n_messages": 4,
+   "est_tokens": 5263,
+   "canary_present": false,
+   "first_user_present": false,
+   "usage": {
+    "input_token_count": 2069,
+    "output_token_count": 89,
+    "total_token_count": 2158,
+    "openai.cache_write_tokens": 2066,
+    "cache_creation_input_token_count": 2066,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 32,
+    "reasoning_output_token_count": 32
+   }
+  },
+  {
+   "index": 6,
+   "n_messages": 11,
+   "est_tokens": 19613,
+   "canary_present": true,
+   "first_user_present": true,
+   "usage": {
+    "input_token_count": 11061,
+    "output_token_count": 103,
+    "total_token_count": 11164,
+    "openai.cache_write_tokens": 11058,
+    "cache_creation_input_token_count": 11058,
+    "openai.cached_input_tokens": 0,
+    "cache_read_input_token_count": 0,
+    "openai.reasoning_tokens": 56,
+    "reasoning_output_token_count": 56
+   }
+  }
+ ]
+}

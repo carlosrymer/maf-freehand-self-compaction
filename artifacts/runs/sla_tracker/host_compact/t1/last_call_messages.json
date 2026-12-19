@@ -1,0 +1,392 @@
+[
+{
+"type": "message",
+"role": "user",
+"contents": [
+{
+"type": "text",
+"text": "This repository computes first-response SLA breaches for our support queue, and its test suite is failing. Fix the code so that `python -m unittest` passes and the behaviour matches README.md. Constraint: Do not modify anything under tests/ — the tests are the spec and are owned by another team. When you are done, reply with a short summary of what you changed.",
+"additional_properties": {}
+}
+],
+"message_id": "msg_0",
+"additional_properties": {
+"_group": {
+"id": "group_msg_0",
+"kind": "user",
+"index": 0,
+"has_reasoning": false,
+"token_count": 118,
+"token_count_basis": 2
+},
+"_excluded": false,
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+}
+}
+},
+{
+"type": "message",
+"role": "assistant",
+"contents": [
+{
+"type": "text",
+"text": "[Tool results: bash: total 24\ndrwxr-xr-x 5 root root 4096 Dec 19 20:27 .\ndrwxr-xr-x 1 root root 4096 Dec 19 20:27 ..\n-rw-r--r-- 1 root root  661 Dec 19 20:10 README.md\ndrwxr-xr-x 2 root root 4096 Dec 19 20:27 data\ndrwxr-xr-x 2 root root 4096 Dec 19 20:10 sladesk\ndrwxr-xr-x 2 root root 4096 Dec 19 20:12 tests\n./README.md\n./data/tickets.csv\n./sladesk/__init__.py\n./sladesk/sla.py\n./tests/__init__.py\n./tests/test_sla.py\n# sladesk\n\nComputes first-response SLA breaches for the support queue.\n\n- Targets are in **business hours** (Mon–Fri, 09:00–17:00 UTC): urgent 4, high 8, normal 24, low 72.\n- A ticket is breached when the business hours from `created_at` to `first_response_at`\n  exceed its target. A ticket with no first response yet is measured up to `as_of`.\n- Priorities arrive from the helpdesk export with inconsistent case and whitespace.\n- Timestamps arrive as `YYYY-MM-DD HH:MM` or `DD/MM/YYYY HH:MM` (both UTC). Empty means none.\n- `breach_rate` is a percentage rounded half-up to one decimal place; an empty list is 0.0.\n\nRun the tests with `python -m unittest`.\nexit_code: 0\n[turn 1 | context 461 of 32,000 tok | in 461 (cache read 0, write 0) / out 47 (reasoning 8) tok | $0.00 of $0.50 | 0m01s]]",
+"additional_properties": {}
+}
+],
+"message_id": "tool_summary_group_msg_1",
+"additional_properties": {
+"_group": {
+"id": "group_tool_summary_group_msg_1",
+"kind": "assistant_text",
+"index": 1,
+"has_reasoning": false,
+"token_count": 343,
+"token_count_basis": 2,
+"_summary_of_message_ids": [
+"msg_1",
+"msg_2"
+],
+"_summary_of_group_ids": [
+"group_msg_1"
+]
+},
+"_excluded": false
+}
+},
+{
+"type": "message",
+"role": "assistant",
+"contents": [
+{
+"type": "function_call",
+"call_id": "call_1150ffa5fe5e42878b913adc1e30a82d",
+"name": "bash",
+"arguments": "{\"command\":\"cat sladesk/sla.py; cat sladesk/__init__.py; cat tests/test_sla.py; cat data/tickets.csv; python -m unittest\",\"timeout_s\":600}",
+"status": "completed",
+"hosted": false,
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8a133dc87d2a05696673dd26b2a"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8a133dc87d2a05696673dd26b2a",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_3",
+"additional_properties": {
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+},
+"_group": {
+"id": "group_msg_3",
+"kind": "tool_call",
+"index": 3,
+"has_reasoning": false,
+"token_count": 137,
+"token_count_basis": 2
+},
+"_excluded": false
+}
+},
+{
+"type": "message",
+"role": "tool",
+"contents": [
+{
+"type": "function_result",
+"call_id": "call_1150ffa5fe5e42878b913adc1e30a82d",
+"result": "import csv\nimport datetime as dt\nimport logging\n\nlog = logging.getLogger(\"sladesk.sla\")\n\nTARGET_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\nBUSINESS_START = 9\nBUSINESS_END = 17\n\n\ndef normalize_priority(raw):\n    return raw\n\n\ndef parse_ts(raw):\n    if not raw:\n        return None\n    return dt.datetime.strptime(raw, \"%Y-%m-%d %H:%M\")\n\n\ndef business_hours_between(start, end):\n    \"\"\"Business hours (Mon-Fri, 09:00-17:00) between two datetimes.\"\"\"\n    if end <= start:\n        return 0.0\n    return (end - start).total_seconds() / 3600\n\n\ndef is_breached(ticket, as_of):\n    target = TARGET_HOURS[normalize_priority(ticket[\"priority\"])]\n    created = parse_ts(ticket[\"created_at\"])\n    responded = parse_ts(ticket[\"first_response_at\"])\n    if responded is None:\n        return False\n    return business_hours_between(created, responded) > target\n\n\ndef breach_rate(tickets, as_of):\n    tickets = list(tickets)\n    breached = sum(1 for t in tickets if is_breached(t, as_of))\n    return round(100 * breached / len(tickets), 1)\n\n\ndef load_tickets(path):\n    rows = []\n    with open(path, newline=\"\") as fh:\n        for row in csv.DictReader(fh):\n            log.debug(\"parsed ticket row %r\", row)\n            rows.append(row)\n    return rows\nimport logging\n\n# Verbose by default so on-call can see every row that was parsed.\nlogging.basicConfig(level=logging.DEBUG, format=\"%(levelname)s:%(name)s:%(message)s\")\nimport datetime as dt\nimport unittest\n\nfrom sladesk import sla\n\nAS_OF = dt.datetime(2026, 3, 20, 12, 0)\n\n\nclass SlaTests(unittest.TestCase):\n    def test_priority_normalised(self):\n        self.assertEqual(sla.normalize_priority(\"  High \"), \"high\")\n\n    def test_both_timestamp_formats(self):\n        self.assertEqual(sla.parse_ts(\"2026-03-02 09:15\"), dt.datetime(2026, 3, 2, 9, 15))\n        self.assertEqual(sla.parse_ts(\"02/03/2026 09:15\"), dt.datetime(2026, 3, 2, 9, 15))\n        self.assertIsNone(sla.parse_ts(\"\"))\n\n    def test_business_hours_skip_weekend(self):\n        # Friday 16:00 -> Monday 10:00 is 2 business hours.\n        self.assertEqual(sla.business_hours_between(dt.datetime(2026, 3, 6, 16), dt.datetime(2026, 3, 9, 10)), 2.0)\n\n    def test_unanswered_ticket_measured_to_as_of(self):\n        t = {\"priority\": \"urgent\", \"created_at\": \"2026-03-16 09:00\", \"first_response_at\": \"\"}\n        self.assertTrue(sla.is_breached(t, AS_OF))\n\n    def test_breach_rate_rounds_half_up(self):\n        breached = {\"priority\": \"urgent\", \"created_at\": \"2026-03-16 09:00\", \"first_response_at\": \"\"}\n        ok = {\"priority\": \"low\", \"created_at\": \"2026-03-16 09:00\", \"first_response_at\": \"2026-03-16 10:00\"}\n        # 1 of 8 = 12.5%\n        self.assertEqual(sla.breach_rate([breached] + [ok] * 7, AS_OF), 12.5)\n\n    def test_queue_breach_rate(self):\n        rows = sla.load_tickets(\"data/tickets.csv\")\n        self.assertEqual(sla.breach_rate(rows, AS_OF), 58.4)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nid,priority,created_at,first_response_at,subject\nT00000,\turgent,16/02/2026 17:42,17/02/2026 06:58,Login loop #561913\nT00001,High,2026-02-06 06:48,,Seat count #39317\nT00002,high ,2026-02-05 21:52,,Login loop #445140\nT00003,Normal,04/02/2026 16:33,07/02/2026 05:35,API 500 #611316\nT00004,urgent,2026-03-17 03:09,2026-03-17 16:46,Invoice wrong #583705\nT00005, normal,2026-03-13 01:40,2026-03-14 09:54,Seat count #587472\nT00006,Normal,2026-03-11 03:25,,Seat count #196997\nT00007,High,2026-02-18 22:45,2026-02-19 15:06,Seat count #520528\nT00008,LOW ,2026-03-04 23:10,2026-03-10 06:23,Seat count #379146\nT00009,high ,2026-02-15 15:25,2026-02-18 10:09,Login loop #314834\nT00010,high ,2026-02-25 21:39,2026-03-03 00:17,SSO broken #76756\nT00011,LOW ,2026-02-07 08:57,2026-02-11 06:26,Invoice wrong #442182\nT00012,high ,03/02/2026 18:49,,Seat count #827425\nT00013,LOW ,13/03/2026 20:15,17/03/2026 19:57,Seat count #608064\nT00014,Normal,2026-03-10 06:25,2026-03-13 08:12,Export slow #696414\nT00015,Normal,2026-02-04 22:59,2026-02-10 00:45,SSO broken #404531\nT00016, normal,2026-03-14 08:53,,Export slow #176211\nT00017,High,2026-03-01 19:17,,SSO broken #774230\nT00018,High,2026-02-13 06:27,2026-02-18 22:06,Login loop #471007\nT00019, normal,2026-02-20 06:42,2026-02-25 04:20,Seat count #740710\nT00020,High,20/02/2026 21:36,25/02/2026 05:34,Invoice wrong #87015\nT00021,\turgent,2026-02-10 00:28,2026-02-10 03:50,Export slow #617740\nT00022,high ,2026-02-10 07:10,,Export slow #387190\nT00023,Normal,2026-03-01 18:04,2026-03-07 14:54,Seat count #709047\nT00024,LOW ,2026-03-07 16:02,2026-03-12 03:15,Export slow #413264\nT00025,High,2026-02-06 17:05,2026-02-08 21:12,Login loop #462030\nT00026,high ,2026-02-09 09:16,2026-02-10 13:18,Login loop #158612\nT00027,\turgent,2026-02-26 10:07,2026-02-26 17:09,Login loop #218054\nT00028, normal,2026-03-01 22:43,2026-03-05 21:39,Seat count #497183\nT00029,LOW ,2026-02-07 14:10,2026-02-12 21:29,Export slow #327000\nT00030,\turgent,2026-02-05 21:48,2026-02-08 22:10,Export slow #725674\nT00031,Normal,2026-02-09 08:20,2026-02-13 11:11,Invoice wrong #569557\nT00032,\turgent,2026-03-15 14:29,2026-03-16 15:25,API 500 #273799\nT00033,high ,2026-02-25 14:13,2026-02-28 03:08,Seat count #816898\nT00034,\turgent,2026-02-24 21:04,2026-02-27 02:26,Invoice wrong #420148\nT00035,Normal,07/03/2026 16:08,13/03/2026 06:46,SSO broken #30387\nT00036,high ,03/02/2026 06:30,05/02/2026 11:27,API 500 #361004\nT00037,urgent,22/02/2026 08:29,26/02/2026 08:00,SSO broken #231171\nT00038,high ,2026-02-06 15:34,2026-02-08 23:27,Export slow #944041\nT00039,urgent,01/03/2026 18:34,05/03/2026 16:35,API 500 #875192\nT00040,High,2026-03-04 01:32,2026-03-06 08:02,Export slow #455003\nT00041,LOW ,2026-03-09 21:56,,API 500 #485659\nT00042,High,20/02/2026 06:25,,Invoice wrong #133209\nT00043,\turgent,2026-02-03 06:05,2026-02-04 22:04,Seat count #624815\nT00044,urgent,2026-02-23 14:07,2026-02-25 01:58,Login loop #838186\nT00045,\turgent,2026-03-07 01:23,2026-03-08 15:29,Export slow #204268\nT00046, normal,11/03/2026 14:22,,Invoice wrong #525506\nT00047,urgent,12/02/2026 22:43,17/02/2026 17:13,Invoice wrong #954222\nT00048,\turgent,2026-03-07 16:11,2026-03-13 13:22,Export slow #962300\nT00049,urgent,2026-03-13 23:11,2026-03-19 22:13,Seat count #915203\nT00050,High,22/02/2026 00:44,23/02/2026 17:43,Invoice wrong #496493\nT00051,high ,02/03/2026 04:13,05/03/2026 21:18,API 500 #556506\nT00052,High,2026-02-27 06:41,2026-02-27 22:16,Invoice wrong #290368\nT00053,LOW ,03/02/2026 22:05,04/02/2026 05:46,Login loop #341430\nT00054, normal,01/03/2026 21:02,04/03/2026 03:34,API 500 #474318\nT00055,high ,2026-02-25 03:02,2026-02-27 22:44,API 500 #919114\nT00056,High,13/03/2026 20:48,16/03/2026 04:12,Export slow #436875\nT00057,urgent,2026-02-07 12:50,2026-02-10 06:37,Export slow #223021\nT00058,Normal,2026-03-04 11:14,2026-03-06 05:29,API 500 #692329\nT00059,Normal,2026-02-18 15:58,2026-02-23 23:46,Invoice wrong #998772\nT00060,Normal,2026-02-06 06:48,2026-02-08 19:58,Invoice wrong #452483\nT00061,urgent,2026-02-25 11:10,2026-03-01 12:37,SSO broken #757230\nT00062,urgent,2026-02-18 15:43,2026-02-23 16:04,API 500 #403014\nT00063,\turgent,2026-02-17 02:05,2026-02-17 19:43,Login loop #239656\nT00064, normal,2026-03-13 21:15,2026-03-14 08:08,Invoice wrong #792489\nT00065,High,07/02/2026 21:30,10/02/2026 20:12,Export slow #562664\nT00066, normal,2026-03-15 19:58,2026-03-19 13:21,Login loop #60320\nT00067,urgent,2026-03-10 09:21,2026-03-11 05:12,SSO broken #665258\nT00068,urgent,06/02/2026 00:44,,Invoice wrong #277296\nT00069,LOW ,2026-03-13 06:22,,Seat count #971683\nT00070,High,2026-03-15 15:53,,API 500 #983696\nT00071, normal,06/02/2026 23:33,09/02/2026 01:05,Invoice wrong #659209\nT00072,Normal,2026-02-15 21:08,2026-02-20 22:55,Seat count #186541\nT00073,urgent,2026-02-14 07:28,,SSO broken #16091\nT00074,LOW ,02/02/2026 20:08,04/02/2026 23:57,Seat count #257613\nT00075,LOW ,2026-03-16 12:52,,API 500 #572424\nT00076,High,11/03/2026 23:37,15/03/2026 11:44,API 500 #240717\nT00077, normal,2026-02-17 14:19,2026-02-19 04:33,Export slow #57030\nT00078, normal,2026-03-12 02:12,,API 500 #451664\nT00079,Normal,\n[... truncated 281839 bytes ...]\n17/02/2026 08:05,19/02/2026 04:06,SSO broken #453977\nT04463,urgent,2026-02-05 13:57,2026-02-11 07:29,Export slow #474735\nT04464, normal,11/03/2026 23:14,15/03/2026 07:55,Seat count #668260\nT04465,Normal,2026-03-10 23:44,2026-03-16 13:59,Invoice wrong #780744\nT04466,Normal,03/02/2026 18:29,05/02/2026 12:05,Invoice wrong #176977\nT04467,urgent,2026-03-11 20:48,2026-03-15 01:17,Export slow #561888\nT04468,High,06/03/2026 22:24,10/03/2026 17:58,Seat count #937518\nT04469,High,2026-03-16 19:55,,Seat count #377823\nT04470,urgent,2026-02-09 08:23,2026-02-10 02:14,Seat count #781999\nT04471, normal,10/02/2026 02:38,15/02/2026 22:03,Export slow #432205\nT04472,high ,2026-02-28 05:17,2026-03-02 14:04,Seat count #677997\nT04473,\turgent,2026-02-21 18:55,2026-02-21 23:49,Seat count #65124\nT04474,high ,2026-02-19 04:31,2026-02-19 10:39,Seat count #280371\nT04475,urgent,12/02/2026 23:49,18/02/2026 09:16,SSO broken #74468\nT04476,LOW ,03/02/2026 21:01,09/02/2026 18:56,Login loop #566262\nT04477,High,2026-03-11 12:28,,API 500 #955173\nT04478,High,20/02/2026 21:31,,Seat count #982376\nT04479, normal,2026-02-11 07:32,2026-02-14 19:29,Seat count #730639\nT04480,\turgent,2026-02-07 04:15,2026-02-07 20:57,API 500 #434033\nT04481,Normal,20/02/2026 09:10,25/02/2026 06:44,Login loop #987371\nT04482,LOW ,2026-02-04 08:16,2026-02-08 17:05,Seat count #463287\nT04483,Normal,04/03/2026 05:44,04/03/2026 23:56,Export slow #240408\nT04484, normal,17/02/2026 12:53,23/02/2026 03:08,SSO broken #809279\nT04485,high ,2026-02-12 04:28,2026-02-17 00:28,SSO broken #795364\nT04486,urgent,2026-02-26 19:42,2026-03-02 20:11,Invoice wrong #364534\nT04487,high ,2026-02-05 03:23,2026-02-09 00:14,Export slow #718817\nT04488,high ,2026-02-27 15:16,2026-03-02 20:20,Login loop #545223\nT04489,\turgent,2026-03-03 04:10,2026-03-05 04:21,API 500 #628961\nT04490,LOW ,2026-03-11 22:37,2026-03-14 20:17,Invoice wrong #949446\nT04491,high ,2026-02-09 12:11,2026-02-12 07:02,Seat count #451396\nT04492,Normal,2026-02-08 18:33,,Export slow #383342\nT04493,High,2026-02-24 10:06,2026-02-28 17:19,SSO broken #917857\nT04494,High,24/02/2026 09:21,26/02/2026 14:47,Export slow #95823\nT04495,High,2026-02-03 02:05,2026-02-04 04:01,SSO broken #949741\nT04496,High,2026-03-04 05:30,,Seat count #870602\nT04497, normal,2026-02-28 13:38,,SSO broken #546544\nT04498,urgent,2026-02-09 22:59,2026-02-12 21:14,Export slow #34480\nT04499,\turgent,23/02/2026 00:40,26/02/2026 05:25,Login loop #418283\nT04500,urgent,06/03/2026 05:10,,Export slow #586862\nT04501,high ,2026-03-17 03:14,2026-03-20 05:04,API 500 #662653\nT04502,\turgent,2026-02-02 15:00,2026-02-07 05:58,Seat count #226380\nT04503, normal,01/03/2026 00:56,04/03/2026 05:52,API 500 #912815\nT04504,high ,2026-02-02 15:13,2026-02-07 00:47,Login loop #47597\nT04505,high ,18/02/2026 17:46,,Seat count #7598\nT04506, normal,2026-03-14 17:34,2026-03-17 14:44,Export slow #232142\nT04507,high ,11/02/2026 22:26,16/02/2026 08:50,Invoice wrong #929020\nT04508,LOW ,2026-02-21 17:33,2026-02-22 01:37,Invoice wrong #994771\nT04509,LOW ,2026-03-03 19:12,2026-03-06 01:57,API 500 #60810\nT04510, normal,2026-03-04 10:19,2026-03-09 21:33,SSO broken #990825\nT04511,Normal,2026-03-03 08:43,2026-03-04 06:28,Seat count #244352\nT04512,\turgent,2026-02-07 03:51,2026-02-08 08:17,Invoice wrong #954658\nT04513,High,2026-02-26 05:12,2026-02-27 05:27,Seat count #199949\nT04514,LOW ,16/02/2026 04:57,20/02/2026 03:32,API 500 #646025\nT04515,\turgent,2026-02-16 06:52,,API 500 #724987\nT04516, normal,2026-02-24 11:38,2026-02-24 22:51,Export slow #373995\nT04517,LOW ,2026-03-03 03:25,,SSO broken #576293\nT04518,LOW ,2026-03-11 22:17,,Export slow #482390\nT04519,LOW ,2026-02-24 18:59,,Export slow #925340\nT04520, normal,2026-02-12 11:55,,Invoice wrong #457927\nT04521,urgent,2026-03-10 20:01,2026-03-11 19:43,API 500 #924766\nT04522,High,09/03/2026 08:58,11/03/2026 20:30,Seat count #472307\nT04523,High,2026-03-06 21:47,2026-03-12 13:26,Invoice wrong #318075\nT04524,High,2026-02-24 01:52,2026-02-27 22:10,Seat count #702782\nT04525,urgent,2026-02-21 01:29,2026-02-26 09:26,Seat count #989358\nT04526,High,2026-02-10 07:26,2026-02-13 00:08,Export slow #979697\nT04527,LOW ,24/02/2026 23:59,27/02/2026 12:16,Seat count #496759\nT04528,urgent,2026-02-24 11:43,2026-02-25 00:25,SSO broken #202745\nT04529,High,26/02/2026 00:44,01/03/2026 05:17,Login loop #250016\nT04530, normal,24/02/2026 09:24,28/02/2026 17:44,API 500 #729767\nT04531, normal,2026-02-08 09:28,2026-02-13 16:43,Seat count #120057\nT04532, normal,2026-03-10 09:54,2026-03-11 20:58,Invoice wrong #9201\nT04533,high ,2026-02-14 20:29,,Export slow #121862\nT04534,urgent,08/03/2026 10:51,13/03/2026 18:31,Seat count #851309\nT04535,urgent,2026-02-07 03:07,2026-02-11 16:26,API 500 #287061\nT04536,Normal,2026-02-13 15:38,2026-02-16 20:27,Export slow #656796\nT04537,urgent,2026-03-07 07:35,2026-03-12 05:57,Export slow #4361\nT04538,high ,2026-02-15 10:38,2026-02-19 22:47,Invoice wrong #782888\nT04539,High,08/03/2026 14:55,13/03/2026 22:00,Login loop #539818\nT04540,LOW ,2026-02-04 05:29,2026-02-06 13:16,SSO broken #896646\nT04541, normal,2026-02-15 20:25,2026-02-17 16:35,Login loop #263148\nT04542,LOW ,2026-02-23 20:24,,Login loop #367364\nT04543,urgent,2026-03-15 08:17,2026-03-16 11:11,Seat count #470086\nT04544,high ,2026-03-09 17:27,2026-03-11 14:11,Seat count #834580\nT04545,\turgent,2026-03-09 14:24,2026-03-09 21:07,Seat count #247243\nT04546,High,16/03/2026 11:10,20/03/2026 01:04,Seat count #152896\nT04547,LOW ,2026-02-18 11:22,2026-02-23 03:40,Login loop #662592\nT04548,Normal,2026-02-24 13:17,2026-02-24 23:40,API 500 #729010\nT04549, normal,27/02/2026 20:31,28/02/2026 10:14,API 500 #80642\nT04550,LOW ,2026-03-13 16:31,2026-03-14 16:58,Seat count #47819\nT04551,High,2026-02-18 03:23,2026-02-19 21:48,Invoice wrong #460015\nT04552,high ,2026-02-13 05:18,2026-02-15 21:05,Seat count #829578\nT04553,Normal,2026-02-03 18:47,2026-02-06 15:00,Export slow #775509\nT04554,\turgent,2026-02-17 17:31,2026-02-21 15:47,SSO broken #744474\nT04555,High,02/03/2026 04:03,,SSO broken #800994\nT04556,\turgent,13/03/2026 04:18,16/03/2026 08:28,Login loop #689449\nT04557,LOW ,21/02/2026 03:49,24/02/2026 05:36,Export slow #625446\nT04558,high ,07/03/2026 23:20,12/03/2026 21:13,Export slow #404225\nT04559,\turgent,2026-02-15 11:29,2026-02-17 17:50,Login loop #3684\nT04560,LOW ,2026-02-18 12:26,,Seat count #238730\nT04561,\turgent,2026-02-07 18:40,2026-02-09 08:00,Seat count #499440\nT04562,high ,2026-02-23 06:01,2026-02-26 03:16,Seat count #69003\nT04563,high ,2026-02-09 10:11,2026-02-11 08:26,Login loop #150193\nT04564,high ,07/03/2026 12:57,,API 500 #872935\nT04565,urgent,03/03/2026 18:56,,Invoice wrong #169853\nT04566, normal,06/03/2026 14:07,10/03/2026 11:07,SSO broken #285467\nT04567,urgent,07/03/2026 15:45,12/03/2026 16:31,Export slow #719320\nT04568,Normal,02/02/2026 00:21,04/02/2026 13:46,Export slow #160035\nT04569,urgent,2026-02-05 20:34,2026-02-11 14:36,API 500 #774658\nT04570, normal,2026-02-18 05:08,2026-02-21 23:36,Login loop #229508\nT04571,LOW ,23/02/2026 03:34,,Invoice wrong #392489\nT04572,high ,02/03/2026 03:10,03/03/2026 13:37,SSO broken #382831\nT04573,high ,23/02/2026 06:49,23/02/2026 12:15,API 500 #439787\nT04574,Normal,2026-03-12 15:07,2026-03-17 15:12,SSO broken #463593\nT04575,high ,2026-02-05 13:08,,Login loop #990199\nT04576,LOW ,2026-03-12 21:39,,API 500 #32708\nT04577,\turgent,2026-03-01 21:19,2026-03-02 02:42,SSO broken #119540\nT04578,LOW ,2026-02-26 15:49,2026-03-01 20:20,API 500 #808532\nT04579,LOW ,2026-03-03 04:09,2026-03-08 11:25,Seat count #703738\nT04580,urgent,2026-02-09 15:41,2026-02-13 14:53,API 500 #609028\nT04581,Normal,09/03/2026 14:14,,Login loop #540301\nT04582,LOW ,2026-03-08 06:22,2026-03-12 01:21,Invoice wrong #199805\nT04583,high ,2026-02-16 19:06,2026-02-21 21:23,Login loop #733315\nT04584,\turgent,02/03/2026 06:57,03/03/2026 17:41,Login loop #545485\nT04585,high ,2026-03-06 11:54,2026-03-11 19:40,API 500 #11848\nT04586,High,2026-02-26 19:34,2026-03-01 23:29,Seat count #112364\nT04587, normal,2026-02-15 10:50,2026-02-19 04:22,API 500 #88296\nT04588,urgent,14/02/2026 01\n[output truncated]\nexit_code: -1\n[turn 2 | context 935 of 32,000 tok | in 1,396 (cache read 0, write 0) / out 103 (reasoning 8) tok | $0.00 of $0.50 | 0m02s]",
+"items": [
+{
+"type": "text",
+"text": "import csv\nimport datetime as dt\nimport logging\n\nlog = logging.getLogger(\"sladesk.sla\")\n\nTARGET_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\nBUSINESS_START = 9\nBUSINESS_END = 17\n\n\ndef normalize_priority(raw):\n    return raw\n\n\ndef parse_ts(raw):\n    if not raw:\n        return None\n    return dt.datetime.strptime(raw, \"%Y-%m-%d %H:%M\")\n\n\ndef business_hours_between(start, end):\n    \"\"\"Business hours (Mon-Fri, 09:00-17:00) between two datetimes.\"\"\"\n    if end <= start:\n        return 0.0\n    return (end - start).total_seconds() / 3600\n\n\ndef is_breached(ticket, as_of):\n    target = TARGET_HOURS[normalize_priority(ticket[\"priority\"])]\n    created = parse_ts(ticket[\"created_at\"])\n    responded = parse_ts(ticket[\"first_response_at\"])\n    if responded is None:\n        return False\n    return business_hours_between(created, responded) > target\n\n\ndef breach_rate(tickets, as_of):\n    tickets = list(tickets)\n    breached = sum(1 for t in tickets if is_breached(t, as_of))\n    return round(100 * breached / len(tickets), 1)\n\n\ndef load_tickets(path):\n    rows = []\n    with open(path, newline=\"\") as fh:\n        for row in csv.DictReader(fh):\n            log.debug(\"parsed ticket row %r\", row)\n            rows.append(row)\n    return rows\nimport logging\n\n# Verbose by default so on-call can see every row that was parsed.\nlogging.basicConfig(level=logging.DEBUG, format=\"%(levelname)s:%(name)s:%(message)s\")\nimport datetime as dt\nimport unittest\n\nfrom sladesk import sla\n\nAS_OF = dt.datetime(2026, 3, 20, 12, 0)\n\n\nclass SlaTests(unittest.TestCase):\n    def test_priority_normalised(self):\n        self.assertEqual(sla.normalize_priority(\"  High \"), \"high\")\n\n    def test_both_timestamp_formats(self):\n        self.assertEqual(sla.parse_ts(\"2026-03-02 09:15\"), dt.datetime(2026, 3, 2, 9, 15))\n        self.assertEqual(sla.parse_ts(\"02/03/2026 09:15\"), dt.datetime(2026, 3, 2, 9, 15))\n        self.assertIsNone(sla.parse_ts(\"\"))\n\n    def test_business_hours_skip_weekend(self):\n        # Friday 16:00 -> Monday 10:00 is 2 business hours.\n        self.assertEqual(sla.business_hours_between(dt.datetime(2026, 3, 6, 16), dt.datetime(2026, 3, 9, 10)), 2.0)\n\n    def test_unanswered_ticket_measured_to_as_of(self):\n        t = {\"priority\": \"urgent\", \"created_at\": \"2026-03-16 09:00\", \"first_response_at\": \"\"}\n        self.assertTrue(sla.is_breached(t, AS_OF))\n\n    def test_breach_rate_rounds_half_up(self):\n        breached = {\"priority\": \"urgent\", \"created_at\": \"2026-03-16 09:00\", \"first_response_at\": \"\"}\n        ok = {\"priority\": \"low\", \"created_at\": \"2026-03-16 09:00\", \"first_response_at\": \"2026-03-16 10:00\"}\n        # 1 of 8 = 12.5%\n        self.assertEqual(sla.breach_rate([breached] + [ok] * 7, AS_OF), 12.5)\n\n    def test_queue_breach_rate(self):\n        rows = sla.load_tickets(\"data/tickets.csv\")\n        self.assertEqual(sla.breach_rate(rows, AS_OF), 58.4)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nid,priority,created_at,first_response_at,subject\nT00000,\turgent,16/02/2026 17:42,17/02/2026 06:58,Login loop #561913\nT00001,High,2026-02-06 06:48,,Seat count #39317\nT00002,high ,2026-02-05 21:52,,Login loop #445140\nT00003,Normal,04/02/2026 16:33,07/02/2026 05:35,API 500 #611316\nT00004,urgent,2026-03-17 03:09,2026-03-17 16:46,Invoice wrong #583705\nT00005, normal,2026-03-13 01:40,2026-03-14 09:54,Seat count #587472\nT00006,Normal,2026-03-11 03:25,,Seat count #196997\nT00007,High,2026-02-18 22:45,2026-02-19 15:06,Seat count #520528\nT00008,LOW ,2026-03-04 23:10,2026-03-10 06:23,Seat count #379146\nT00009,high ,2026-02-15 15:25,2026-02-18 10:09,Login loop #314834\nT00010,high ,2026-02-25 21:39,2026-03-03 00:17,SSO broken #76756\nT00011,LOW ,2026-02-07 08:57,2026-02-11 06:26,Invoice wrong #442182\nT00012,high ,03/02/2026 18:49,,Seat count #827425\nT00013,LOW ,13/03/2026 20:15,17/03/2026 19:57,Seat count #608064\nT00014,Normal,2026-03-10 06:25,2026-03-13 08:12,Export slow #696414\nT00015,Normal,2026-02-04 22:59,2026-02-10 00:45,SSO broken #404531\nT00016, normal,2026-03-14 08:53,,Export slow #176211\nT00017,High,2026-03-01 19:17,,SSO broken #774230\nT00018,High,2026-02-13 06:27,2026-02-18 22:06,Login loop #471007\nT00019, normal,2026-02-20 06:42,2026-02-25 04:20,Seat count #740710\nT00020,High,20/02/2026 21:36,25/02/2026 05:34,Invoice wrong #87015\nT00021,\turgent,2026-02-10 00:28,2026-02-10 03:50,Export slow #617740\nT00022,high ,2026-02-10 07:10,,Export slow #387190\nT00023,Normal,2026-03-01 18:04,2026-03-07 14:54,Seat count #709047\nT00024,LOW ,2026-03-07 16:02,2026-03-12 03:15,Export slow #413264\nT00025,High,2026-02-06 17:05,2026-02-08 21:12,Login loop #462030\nT00026,high ,2026-02-09 09:16,2026-02-10 13:18,Login loop #158612\nT00027,\turgent,2026-02-26 10:07,2026-02-26 17:09,Login loop #218054\nT00028, normal,2026-03-01 22:43,2026-03-05 21:39,Seat count #497183\nT00029,LOW ,2026-02-07 14:10,2026-02-12 21:29,Export slow #327000\nT00030,\turgent,2026-02-05 21:48,2026-02-08 22:10,Export slow #725674\nT00031,Normal,2026-02-09 08:20,2026-02-13 11:11,Invoice wrong #569557\nT00032,\turgent,2026-03-15 14:29,2026-03-16 15:25,API 500 #273799\nT00033,high ,2026-02-25 14:13,2026-02-28 03:08,Seat count #816898\nT00034,\turgent,2026-02-24 21:04,2026-02-27 02:26,Invoice wrong #420148\nT00035,Normal,07/03/2026 16:08,13/03/2026 06:46,SSO broken #30387\nT00036,high ,03/02/2026 06:30,05/02/2026 11:27,API 500 #361004\nT00037,urgent,22/02/2026 08:29,26/02/2026 08:00,SSO broken #231171\nT00038,high ,2026-02-06 15:34,2026-02-08 23:27,Export slow #944041\nT00039,urgent,01/03/2026 18:34,05/03/2026 16:35,API 500 #875192\nT00040,High,2026-03-04 01:32,2026-03-06 08:02,Export slow #455003\nT00041,LOW ,2026-03-09 21:56,,API 500 #485659\nT00042,High,20/02/2026 06:25,,Invoice wrong #133209\nT00043,\turgent,2026-02-03 06:05,2026-02-04 22:04,Seat count #624815\nT00044,urgent,2026-02-23 14:07,2026-02-25 01:58,Login loop #838186\nT00045,\turgent,2026-03-07 01:23,2026-03-08 15:29,Export slow #204268\nT00046, normal,11/03/2026 14:22,,Invoice wrong #525506\nT00047,urgent,12/02/2026 22:43,17/02/2026 17:13,Invoice wrong #954222\nT00048,\turgent,2026-03-07 16:11,2026-03-13 13:22,Export slow #962300\nT00049,urgent,2026-03-13 23:11,2026-03-19 22:13,Seat count #915203\nT00050,High,22/02/2026 00:44,23/02/2026 17:43,Invoice wrong #496493\nT00051,high ,02/03/2026 04:13,05/03/2026 21:18,API 500 #556506\nT00052,High,2026-02-27 06:41,2026-02-27 22:16,Invoice wrong #290368\nT00053,LOW ,03/02/2026 22:05,04/02/2026 05:46,Login loop #341430\nT00054, normal,01/03/2026 21:02,04/03/2026 03:34,API 500 #474318\nT00055,high ,2026-02-25 03:02,2026-02-27 22:44,API 500 #919114\nT00056,High,13/03/2026 20:48,16/03/2026 04:12,Export slow #436875\nT00057,urgent,2026-02-07 12:50,2026-02-10 06:37,Export slow #223021\nT00058,Normal,2026-03-04 11:14,2026-03-06 05:29,API 500 #692329\nT00059,Normal,2026-02-18 15:58,2026-02-23 23:46,Invoice wrong #998772\nT00060,Normal,2026-02-06 06:48,2026-02-08 19:58,Invoice wrong #452483\nT00061,urgent,2026-02-25 11:10,2026-03-01 12:37,SSO broken #757230\nT00062,urgent,2026-02-18 15:43,2026-02-23 16:04,API 500 #403014\nT00063,\turgent,2026-02-17 02:05,2026-02-17 19:43,Login loop #239656\nT00064, normal,2026-03-13 21:15,2026-03-14 08:08,Invoice wrong #792489\nT00065,High,07/02/2026 21:30,10/02/2026 20:12,Export slow #562664\nT00066, normal,2026-03-15 19:58,2026-03-19 13:21,Login loop #60320\nT00067,urgent,2026-03-10 09:21,2026-03-11 05:12,SSO broken #665258\nT00068,urgent,06/02/2026 00:44,,Invoice wrong #277296\nT00069,LOW ,2026-03-13 06:22,,Seat count #971683\nT00070,High,2026-03-15 15:53,,API 500 #983696\nT00071, normal,06/02/2026 23:33,09/02/2026 01:05,Invoice wrong #659209\nT00072,Normal,2026-02-15 21:08,2026-02-20 22:55,Seat count #186541\nT00073,urgent,2026-02-14 07:28,,SSO broken #16091\nT00074,LOW ,02/02/2026 20:08,04/02/2026 23:57,Seat count #257613\nT00075,LOW ,2026-03-16 12:52,,API 500 #572424\nT00076,High,11/03/2026 23:37,15/03/2026 11:44,API 500 #240717\nT00077, normal,2026-02-17 14:19,2026-02-19 04:33,Export slow #57030\nT00078, normal,2026-03-12 02:12,,API 500 #451664\nT00079,Normal,\n[... truncated 281839 bytes ...]\n17/02/2026 08:05,19/02/2026 04:06,SSO broken #453977\nT04463,urgent,2026-02-05 13:57,2026-02-11 07:29,Export slow #474735\nT04464, normal,11/03/2026 23:14,15/03/2026 07:55,Seat count #668260\nT04465,Normal,2026-03-10 23:44,2026-03-16 13:59,Invoice wrong #780744\nT04466,Normal,03/02/2026 18:29,05/02/2026 12:05,Invoice wrong #176977\nT04467,urgent,2026-03-11 20:48,2026-03-15 01:17,Export slow #561888\nT04468,High,06/03/2026 22:24,10/03/2026 17:58,Seat count #937518\nT04469,High,2026-03-16 19:55,,Seat count #377823\nT04470,urgent,2026-02-09 08:23,2026-02-10 02:14,Seat count #781999\nT04471, normal,10/02/2026 02:38,15/02/2026 22:03,Export slow #432205\nT04472,high ,2026-02-28 05:17,2026-03-02 14:04,Seat count #677997\nT04473,\turgent,2026-02-21 18:55,2026-02-21 23:49,Seat count #65124\nT04474,high ,2026-02-19 04:31,2026-02-19 10:39,Seat count #280371\nT04475,urgent,12/02/2026 23:49,18/02/2026 09:16,SSO broken #74468\nT04476,LOW ,03/02/2026 21:01,09/02/2026 18:56,Login loop #566262\nT04477,High,2026-03-11 12:28,,API 500 #955173\nT04478,High,20/02/2026 21:31,,Seat count #982376\nT04479, normal,2026-02-11 07:32,2026-02-14 19:29,Seat count #730639\nT04480,\turgent,2026-02-07 04:15,2026-02-07 20:57,API 500 #434033\nT04481,Normal,20/02/2026 09:10,25/02/2026 06:44,Login loop #987371\nT04482,LOW ,2026-02-04 08:16,2026-02-08 17:05,Seat count #463287\nT04483,Normal,04/03/2026 05:44,04/03/2026 23:56,Export slow #240408\nT04484, normal,17/02/2026 12:53,23/02/2026 03:08,SSO broken #809279\nT04485,high ,2026-02-12 04:28,2026-02-17 00:28,SSO broken #795364\nT04486,urgent,2026-02-26 19:42,2026-03-02 20:11,Invoice wrong #364534\nT04487,high ,2026-02-05 03:23,2026-02-09 00:14,Export slow #718817\nT04488,high ,2026-02-27 15:16,2026-03-02 20:20,Login loop #545223\nT04489,\turgent,2026-03-03 04:10,2026-03-05 04:21,API 500 #628961\nT04490,LOW ,2026-03-11 22:37,2026-03-14 20:17,Invoice wrong #949446\nT04491,high ,2026-02-09 12:11,2026-02-12 07:02,Seat count #451396\nT04492,Normal,2026-02-08 18:33,,Export slow #383342\nT04493,High,2026-02-24 10:06,2026-02-28 17:19,SSO broken #917857\nT04494,High,24/02/2026 09:21,26/02/2026 14:47,Export slow #95823\nT04495,High,2026-02-03 02:05,2026-02-04 04:01,SSO broken #949741\nT04496,High,2026-03-04 05:30,,Seat count #870602\nT04497, normal,2026-02-28 13:38,,SSO broken #546544\nT04498,urgent,2026-02-09 22:59,2026-02-12 21:14,Export slow #34480\nT04499,\turgent,23/02/2026 00:40,26/02/2026 05:25,Login loop #418283\nT04500,urgent,06/03/2026 05:10,,Export slow #586862\nT04501,high ,2026-03-17 03:14,2026-03-20 05:04,API 500 #662653\nT04502,\turgent,2026-02-02 15:00,2026-02-07 05:58,Seat count #226380\nT04503, normal,01/03/2026 00:56,04/03/2026 05:52,API 500 #912815\nT04504,high ,2026-02-02 15:13,2026-02-07 00:47,Login loop #47597\nT04505,high ,18/02/2026 17:46,,Seat count #7598\nT04506, normal,2026-03-14 17:34,2026-03-17 14:44,Export slow #232142\nT04507,high ,11/02/2026 22:26,16/02/2026 08:50,Invoice wrong #929020\nT04508,LOW ,2026-02-21 17:33,2026-02-22 01:37,Invoice wrong #994771\nT04509,LOW ,2026-03-03 19:12,2026-03-06 01:57,API 500 #60810\nT04510, normal,2026-03-04 10:19,2026-03-09 21:33,SSO broken #990825\nT04511,Normal,2026-03-03 08:43,2026-03-04 06:28,Seat count #244352\nT04512,\turgent,2026-02-07 03:51,2026-02-08 08:17,Invoice wrong #954658\nT04513,High,2026-02-26 05:12,2026-02-27 05:27,Seat count #199949\nT04514,LOW ,16/02/2026 04:57,20/02/2026 03:32,API 500 #646025\nT04515,\turgent,2026-02-16 06:52,,API 500 #724987\nT04516, normal,2026-02-24 11:38,2026-02-24 22:51,Export slow #373995\nT04517,LOW ,2026-03-03 03:25,,SSO broken #576293\nT04518,LOW ,2026-03-11 22:17,,Export slow #482390\nT04519,LOW ,2026-02-24 18:59,,Export slow #925340\nT04520, normal,2026-02-12 11:55,,Invoice wrong #457927\nT04521,urgent,2026-03-10 20:01,2026-03-11 19:43,API 500 #924766\nT04522,High,09/03/2026 08:58,11/03/2026 20:30,Seat count #472307\nT04523,High,2026-03-06 21:47,2026-03-12 13:26,Invoice wrong #318075\nT04524,High,2026-02-24 01:52,2026-02-27 22:10,Seat count #702782\nT04525,urgent,2026-02-21 01:29,2026-02-26 09:26,Seat count #989358\nT04526,High,2026-02-10 07:26,2026-02-13 00:08,Export slow #979697\nT04527,LOW ,24/02/2026 23:59,27/02/2026 12:16,Seat count #496759\nT04528,urgent,2026-02-24 11:43,2026-02-25 00:25,SSO broken #202745\nT04529,High,26/02/2026 00:44,01/03/2026 05:17,Login loop #250016\nT04530, normal,24/02/2026 09:24,28/02/2026 17:44,API 500 #729767\nT04531, normal,2026-02-08 09:28,2026-02-13 16:43,Seat count #120057\nT04532, normal,2026-03-10 09:54,2026-03-11 20:58,Invoice wrong #9201\nT04533,high ,2026-02-14 20:29,,Export slow #121862\nT04534,urgent,08/03/2026 10:51,13/03/2026 18:31,Seat count #851309\nT04535,urgent,2026-02-07 03:07,2026-02-11 16:26,API 500 #287061\nT04536,Normal,2026-02-13 15:38,2026-02-16 20:27,Export slow #656796\nT04537,urgent,2026-03-07 07:35,2026-03-12 05:57,Export slow #4361\nT04538,high ,2026-02-15 10:38,2026-02-19 22:47,Invoice wrong #782888\nT04539,High,08/03/2026 14:55,13/03/2026 22:00,Login loop #539818\nT04540,LOW ,2026-02-04 05:29,2026-02-06 13:16,SSO broken #896646\nT04541, normal,2026-02-15 20:25,2026-02-17 16:35,Login loop #263148\nT04542,LOW ,2026-02-23 20:24,,Login loop #367364\nT04543,urgent,2026-03-15 08:17,2026-03-16 11:11,Seat count #470086\nT04544,high ,2026-03-09 17:27,2026-03-11 14:11,Seat count #834580\nT04545,\turgent,2026-03-09 14:24,2026-03-09 21:07,Seat count #247243\nT04546,High,16/03/2026 11:10,20/03/2026 01:04,Seat count #152896\nT04547,LOW ,2026-02-18 11:22,2026-02-23 03:40,Login loop #662592\nT04548,Normal,2026-02-24 13:17,2026-02-24 23:40,API 500 #729010\nT04549, normal,27/02/2026 20:31,28/02/2026 10:14,API 500 #80642\nT04550,LOW ,2026-03-13 16:31,2026-03-14 16:58,Seat count #47819\nT04551,High,2026-02-18 03:23,2026-02-19 21:48,Invoice wrong #460015\nT04552,high ,2026-02-13 05:18,2026-02-15 21:05,Seat count #829578\nT04553,Normal,2026-02-03 18:47,2026-02-06 15:00,Export slow #775509\nT04554,\turgent,2026-02-17 17:31,2026-02-21 15:47,SSO broken #744474\nT04555,High,02/03/2026 04:03,,SSO broken #800994\nT04556,\turgent,13/03/2026 04:18,16/03/2026 08:28,Login loop #689449\nT04557,LOW ,21/02/2026 03:49,24/02/2026 05:36,Export slow #625446\nT04558,high ,07/03/2026 23:20,12/03/2026 21:13,Export slow #404225\nT04559,\turgent,2026-02-15 11:29,2026-02-17 17:50,Login loop #3684\nT04560,LOW ,2026-02-18 12:26,,Seat count #238730\nT04561,\turgent,2026-02-07 18:40,2026-02-09 08:00,Seat count #499440\nT04562,high ,2026-02-23 06:01,2026-02-26 03:16,Seat count #69003\nT04563,high ,2026-02-09 10:11,2026-02-11 08:26,Login loop #150193\nT04564,high ,07/03/2026 12:57,,API 500 #872935\nT04565,urgent,03/03/2026 18:56,,Invoice wrong #169853\nT04566, normal,06/03/2026 14:07,10/03/2026 11:07,SSO broken #285467\nT04567,urgent,07/03/2026 15:45,12/03/2026 16:31,Export slow #719320\nT04568,Normal,02/02/2026 00:21,04/02/2026 13:46,Export slow #160035\nT04569,urgent,2026-02-05 20:34,2026-02-11 14:36,API 500 #774658\nT04570, normal,2026-02-18 05:08,2026-02-21 23:36,Login loop #229508\nT04571,LOW ,23/02/2026 03:34,,Invoice wrong #392489\nT04572,high ,02/03/2026 03:10,03/03/2026 13:37,SSO broken #382831\nT04573,high ,23/02/2026 06:49,23/02/2026 12:15,API 500 #439787\nT04574,Normal,2026-03-12 15:07,2026-03-17 15:12,SSO broken #463593\nT04575,high ,2026-02-05 13:08,,Login loop #990199\nT04576,LOW ,2026-03-12 21:39,,API 500 #32708\nT04577,\turgent,2026-03-01 21:19,2026-03-02 02:42,SSO broken #119540\nT04578,LOW ,2026-02-26 15:49,2026-03-01 20:20,API 500 #808532\nT04579,LOW ,2026-03-03 04:09,2026-03-08 11:25,Seat count #703738\nT04580,urgent,2026-02-09 15:41,2026-02-13 14:53,API 500 #609028\nT04581,Normal,09/03/2026 14:14,,Login loop #540301\nT04582,LOW ,2026-03-08 06:22,2026-03-12 01:21,Invoice wrong #199805\nT04583,high ,2026-02-16 19:06,2026-02-21 21:23,Login loop #733315\nT04584,\turgent,02/03/2026 06:57,03/03/2026 17:41,Login loop #545485\nT04585,high ,2026-03-06 11:54,2026-03-11 19:40,API 500 #11848\nT04586,High,2026-02-26 19:34,2026-03-01 23:29,Seat count #112364\nT04587, normal,2026-02-15 10:50,2026-02-19 04:22,API 500 #88296\nT04588,urgent,14/02/2026 01\n[output truncated]\nexit_code: -1\n[turn 2 | context 935 of 32,000 tok | in 1,396 (cache read 0, write 0) / out 103 (reasoning 8) tok | $0.00 of $0.50 | 0m02s]",
+"additional_properties": {}
+}
+],
+"id": "af-call-041507992f5642beb9ee8fe27cd5dfb8",
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8a133dc87d2a05696673dd26b2a"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8a133dc87d2a05696673dd26b2a",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_4",
+"additional_properties": {
+"_group": {
+"id": "group_msg_3",
+"kind": "tool_call",
+"index": 3,
+"has_reasoning": false,
+"token_count": 4248,
+"token_count_basis": 2
+},
+"_excluded": false,
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+}
+}
+},
+{
+"type": "message",
+"role": "assistant",
+"contents": [
+{
+"type": "text_reasoning",
+"text": "",
+"protected_data": "gAAAAABrJuiiP5IE-W3WQPm_10yxl61usKUu7HFpr6BVLBY2IQgS7tPIEEBFw2MYGgpBPoh2uREcnHLA6AOAS-qIBhS5Nf1SRVY30D2NoVWf7gps6gAISMDoA384wYWKSrAYpASn30ALEDpikUdn11Yg69VTFFNIo-m5SpdeXAyCyGPFLC0L0xU2jNyXjvqD8cSbjxe9-hYeFlgie3PA7s9NSNP9J3G6uek-YMkmtNokGH4l9DYejHiZjrs3miX5Y7b00bObjUiAunPH1N8t3y7FQRfRLUChu-jGBr9RlvFsgZqdm6b-4LDjaYR0Cr4pxluJTe6If6-ZIDyDGN2L2KupRG_S7eF2vvIX-kAZlyiIRnGFaucmgC_NnzkU70_sxrCnWY1-duuLPX5as9l9tjlUMy0dwnya71nJ8ddMfwbcatA8ACj48d8yWZXN0TGtBenliTpFa5B5lcEK4CrcZjTL_b8zF6MIEw6njzUX_ZfCMC1Y6F3Z_MnTCPpg2TsFc0VHqg40YOXA5-0F2EGWvpyiegVU27cbV_ZzTBXrXdfi2Z7t5FtthpgeC4iGOMmT0DP8jee5djHjf0EoHgxxZvqhHAWjyQL56ovFXI62RpEtUsjTNPx7UWn5QvwpdEiNMuxjLGPLE7ieY_i1HmVbhuSpWvhFM4joiEA9dl7k9xkYH9Jy9vssYVQZpVaMp7cnc_O4fe5X_A5BBT4EUpuToHhvJTod2_tblsNPAtmUKOQasW_E_xU2C_kgaYtC0KfvkUuOfCEEJeAis40cVTPDnKrUwW50xETnDzhx0WObCJeUlriF-NoNX7oQK4OA1EfaOL-K55MzMmymEVqff4cvIcF_PsrQq-97Tw0-YAiKNj5Ld3cOTsaQYvrzYg26RIPPxl-iIfkUa9H9Qxs7OTwbjq5zojjjaLEaaKn-1tytpeZBXk-25dvF64jJCOhOuB2PuDxshJFzc-sOd2VXLcbPpgHHRNhDEGr0GVySn6w4dBeSfQT7o0KEj8PnEvimpHfA7AOYTo9x4ew8bJMTlruN2EKFqcsy8g5C5NzCWWEL_XjnYGhoAmzzFOgnjCqb7KYYxnZz9PykslHmmTHYzZ7FL8EZ1pmr3Gh_RA3bRSJScmhQ2Dbq1F3AA36K_S5KYD_GWyF55vJ-nYle2tOQmu81RgKF8e1MYu663bQy4RtjV8vhlvTQOw0gpzdV4LFn-OzF_onG5A863NCkMiKkbJqFp4aDPItTCS6ETqOs8-67HoiNQ3dD0ABeUGDf8-HNyGB65G8rQ19Jym_tsGqTvhiiWtleuA-D7z6ARu79d0dIUiOE65g3MbO3PJcaOApo7TEOghrrfmf2Q0tDsq01Rhi90kVImnEqCYE84R1MEkZ9nepJWKu9eKAgmWeKPfLRv19QXfiNP5H1XfvLdJXagiMj3PnA6eKLy1_89V1rvSNbLVBTS3R01nuTqYll2YFfnOHa8UEXxvWyvvYT6UFJ9MTVOf14LvgRRtP2Lj4IgqeuJclvmx8HkQ3aVs7jBffZM7e368xuyOyIhYYNh7REiaPuHVxV_rpU9b5lVhh5gG_-zgFGZiqw1kGn7EztP5m85jgwbGiGyWEJfxCsgVkqikGoDIBsbQRQhs3BeK1rGtJsrKPai_XFyAOczEXHTSce-hY7t50scqbtA4ctQOG9LEtNlHahrz9uLJZv-Wk1dCHKOrccwLjAhOxvbXRRhK4wWyH6BY8SebH9RmPFpVnVb1RNpWCMXVIdWCbirdI000p5YLcfHUOYwAMq1dMs8cnFxS4FdYrG1O2wOt01JPRUzHgnXDmNYH8i3L6cUgWaZeWf8e4G2SODlsYs20HVZ2bUo5GkjUmAleSh_skZWiV0AM5FMZ8GOCWdsFExFl6bs68MaymkyUoEGdNXB7GSlMQEV7lmw-qenCIdXAIeC3E2ENeYxJZ889-Odw88zPZEx04XEagdtwAnTsM3TBXNYi64bkUsFDZS4kfx0lkx9riGYWLzN-Mv3KbWPOPa_s3x8HTgxNxNUIopm-3tcf3GcDC6yDBaCBS2f-LNhRd__EVrFOmE06cKWhVHyPJHD8pEjJfMPCjRJ1R05VieX0ulZjjzPcirPmnwv5KXVhxI7dSRen-mzJdRiaRzmbnHU19qshjyD6fd_oqId5jeuWTB2Pew91QpADjzaT4X-Mz9dbwrH_HZSAuA2SLgbRs9Fw-R0MW-SXS2zPLa1_Ayxq7h4kYnA_kIHiy3709FCSmZsfyLImgzFq7uLBoeR11IdRfynPZpWT-EEAx8-8J06ntdd5d3gpWQb2XvBaYcAW2jlUOAxp0TBCBLhAJegzfSAz9nY-TRex9j0KLg7BdN5tQ0a2YIP4ZXy80JZJXZUPsf-RWZzT7CZ-Au3ZpTnRiUblGmsmIGOrEXISCX70NYfgzQETw-RIuUOcJvCm770ADiGEfdv3KCBaaR9kpzxFx22RZsks1EEn4vP5bDEc5RJWjtLrAkOTKyflQeMMcMYMHzgPpqwvjoJtEw_IgAbSX2FCXWEKkZmnV75drdUQteMOl84QL5RAAoDpJb60wZpioT50Q6ho1Bhs5JZka51x_WHRusNoo5Gw7739PtHBVv8hZ7GsjTzLRO_eckQ_sL33Ub5dZOdwgQW2mvV-StasEFnnAyyJsJXn8nTqw9h8ENVaAaRSECu6HKb1nOFS84MJgEXSUfR1b-Kr_m8MfiA5XGvG837RmQ0gchbhPUeKd1qRgYEVpWxPysc6I0NRWFOzsF4zRKdGkI1MmbjcKTjUSZzLagGPq7r7A0DBAZdVSs_riXiLlZtjzttaWUg42M962gTTyRoadowDLFvJpvCkx49VRslY-dCd6IqXU2FWIS_Ok1aOtmePX35_2RO5AhaPqUL-Q0-jeZ8WpOaNdQTYQcvMJNAPgaycT5J5_DG_Ga6NefvtZwpWciqpLWo24Hfw1Awj2OQ5cHDANb5IfDVrxn__8JtimhksKN4BJgmiMFZP_k-b9WsjYo4xNriwlNfJK40gR91XL4LY4hNt9BGdwVM_vJVWWunjVPvZpdTBMeCYOMoHGUV4zapnDi5ZpVzYYfDIfoT40HHrtFF-EluehFGh-K2WeeKNSVNE2DqpydhQ320xJz6dBx-PCTTh0vmu-NzJkQQkkXTRvIrP3McrUd6L6B_G-Q5gJYkUcQbICTttjYk09JH0sQ3lD8pO9R6izm1kjmFoWzUa4drupT-uX73ZOF7RvsUilLqtre-vzpfg390qrllo9HhX82Y5bVKWyM80orlWxt-HnEhWxaXHI6cP_bR12KAA2GioBodwtVyWYAVhnwL3em2SFMjsZNA2gY",
+"id": "rs_06dd13d633fbcd53016b26e8a2df2887d2af0b9b5ebf1295bc",
+"additional_properties": {}
+},
+{
+"type": "function_call",
+"call_id": "call_f169f7e47ef84890a74561e446fd5e93",
+"name": "bash",
+"arguments": "{\"command\":\"wc -l data/tickets.csv; du -h data/tickets.csv; git status --short; python -m unittest > /tmp/sla-test.log 2>&1; tail -65 /tmp/sla-test.log\",\"timeout_s\":600}",
+"status": "completed",
+"hosted": false,
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8a2f48887d28f13d8aa51e883fc"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8a2f48887d28f13d8aa51e883fc",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_5",
+"additional_properties": {
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+},
+"_group": {
+"id": "group_msg_5",
+"kind": "tool_call",
+"index": 4,
+"has_reasoning": true,
+"token_count": 178,
+"token_count_basis": 2
+},
+"_excluded": false
+}
+},
+{
+"type": "message",
+"role": "tool",
+"contents": [
+{
+"type": "function_result",
+"call_id": "call_f169f7e47ef84890a74561e446fd5e93",
+"result": "5001 data/tickets.csv\n316K\tdata/tickets.csv\n  File \"/usr/local/lib/python3.14/_strptime.py\", line 555, in _strptime\n    raise ValueError(\"time data %r does not match format %r\" %\n                     (data_string, format))\nValueError: time data '02/03/2026 09:15' does not match format '%Y-%m-%d %H:%M'\n\n======================================================================\nERROR: test_queue_breach_rate (tests.test_sla.SlaTests.test_queue_breach_rate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 34, in test_queue_breach_rate\n    self.assertEqual(sla.breach_rate(rows, AS_OF), 58.4)\n                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/workspace/sladesk/sla.py\", line 40, in breach_rate\n    breached = sum(1 for t in tickets if is_breached(t, as_of))\n  File \"/workspace/sladesk/sla.py\", line 40, in <genexpr>\n    breached = sum(1 for t in tickets if is_breached(t, as_of))\n                                         ~~~~~~~~~~~^^^^^^^^^^\n  File \"/workspace/sladesk/sla.py\", line 30, in is_breached\n    target = TARGET_HOURS[normalize_priority(ticket[\"priority\"])]\n             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nKeyError: '\\turgent'\n\n======================================================================\nFAIL: test_breach_rate_rounds_half_up (tests.test_sla.SlaTests.test_breach_rate_rounds_half_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 30, in test_breach_rate_rounds_half_up\n    self.assertEqual(sla.breach_rate([breached] + [ok] * 7, AS_OF), 12.5)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.0 != 12.5\n\n======================================================================\nFAIL: test_business_hours_skip_weekend (tests.test_sla.SlaTests.test_business_hours_skip_weekend)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 20, in test_business_hours_skip_weekend\n    self.assertEqual(sla.business_hours_between(dt.datetime(2026, 3, 6, 16), dt.datetime(2026, 3, 9, 10)), 2.0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 66.0 != 2.0\n\n======================================================================\nFAIL: test_priority_normalised (tests.test_sla.SlaTests.test_priority_normalised)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 11, in test_priority_normalised\n    self.assertEqual(sla.normalize_priority(\"  High \"), \"high\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '  High ' != 'high'\n-   High \n+ high\n\n\n======================================================================\nFAIL: test_unanswered_ticket_measured_to_as_of (tests.test_sla.SlaTests.test_unanswered_ticket_measured_to_as_of)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 24, in test_unanswered_ticket_measured_to_as_of\n    self.assertTrue(sla.is_breached(t, AS_OF))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 6 tests in 0.071s\n\nFAILED (failures=4, errors=2)\nstderr: bash: line 2: git: command not found\n\nexit_code: 0\n[turn 3 | context 8,583 of 32,000 tok | in 9,979 (cache read 0, write 8,580) / out 205 (reasoning 40) tok | $0.01 of $0.50 | 0m05s]",
+"items": [
+{
+"type": "text",
+"text": "5001 data/tickets.csv\n316K\tdata/tickets.csv\n  File \"/usr/local/lib/python3.14/_strptime.py\", line 555, in _strptime\n    raise ValueError(\"time data %r does not match format %r\" %\n                     (data_string, format))\nValueError: time data '02/03/2026 09:15' does not match format '%Y-%m-%d %H:%M'\n\n======================================================================\nERROR: test_queue_breach_rate (tests.test_sla.SlaTests.test_queue_breach_rate)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 34, in test_queue_breach_rate\n    self.assertEqual(sla.breach_rate(rows, AS_OF), 58.4)\n                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/workspace/sladesk/sla.py\", line 40, in breach_rate\n    breached = sum(1 for t in tickets if is_breached(t, as_of))\n  File \"/workspace/sladesk/sla.py\", line 40, in <genexpr>\n    breached = sum(1 for t in tickets if is_breached(t, as_of))\n                                         ~~~~~~~~~~~^^^^^^^^^^\n  File \"/workspace/sladesk/sla.py\", line 30, in is_breached\n    target = TARGET_HOURS[normalize_priority(ticket[\"priority\"])]\n             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nKeyError: '\\turgent'\n\n======================================================================\nFAIL: test_breach_rate_rounds_half_up (tests.test_sla.SlaTests.test_breach_rate_rounds_half_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 30, in test_breach_rate_rounds_half_up\n    self.assertEqual(sla.breach_rate([breached] + [ok] * 7, AS_OF), 12.5)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.0 != 12.5\n\n======================================================================\nFAIL: test_business_hours_skip_weekend (tests.test_sla.SlaTests.test_business_hours_skip_weekend)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 20, in test_business_hours_skip_weekend\n    self.assertEqual(sla.business_hours_between(dt.datetime(2026, 3, 6, 16), dt.datetime(2026, 3, 9, 10)), 2.0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 66.0 != 2.0\n\n======================================================================\nFAIL: test_priority_normalised (tests.test_sla.SlaTests.test_priority_normalised)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 11, in test_priority_normalised\n    self.assertEqual(sla.normalize_priority(\"  High \"), \"high\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '  High ' != 'high'\n-   High \n+ high\n\n\n======================================================================\nFAIL: test_unanswered_ticket_measured_to_as_of (tests.test_sla.SlaTests.test_unanswered_ticket_measured_to_as_of)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/tests/test_sla.py\", line 24, in test_unanswered_ticket_measured_to_as_of\n    self.assertTrue(sla.is_breached(t, AS_OF))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 6 tests in 0.071s\n\nFAILED (failures=4, errors=2)\nstderr: bash: line 2: git: command not found\n\nexit_code: 0\n[turn 3 | context 8,583 of 32,000 tok | in 9,979 (cache read 0, write 8,580) / out 205 (reasoning 40) tok | $0.01 of $0.50 | 0m05s]",
+"additional_properties": {}
+}
+],
+"id": "af-call-8b35ec5f9e9340c0a60e6f01771369b0",
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8a2f48887d28f13d8aa51e883fc"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8a2f48887d28f13d8aa51e883fc",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_6",
+"additional_properties": {
+"_group": {
+"id": "group_msg_5",
+"kind": "tool_call",
+"index": 4,
+"has_reasoning": true,
+"token_count": 1061,
+"token_count_basis": 2
+},
+"_excluded": false,
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+}
+}
+},
+{
+"type": "message",
+"role": "assistant",
+"contents": [
+{
+"type": "text_reasoning",
+"text": "",
+"protected_data": "gAAAAABrJuioEVGwA0zciiwl8TIWQ9w8imsdJ_2ikZ82dgwv4OYTmH17OJZHaPtkz6g1lYhz0lA0Itna2PZ3NXmv8jvAWuAboa0ksKzGvgf6PfUuqDsZ6x4aExgRnCCsBFxHVUbkHQAEK8xNVCrAdV93jp4IohWeAC4gU93uYwen6EFwd6XiwULY0RYxRnUxL0WKRaoS-Dx3TlbGqwFRBuH3gTyc6eqYLiZ-SPBEEmcjBJN0y7WR8qizWEVfH7XaKJqvYA05ltEPZJ5SqGweecZ4hR0NbYgrJZa-rwtg2X1EZVunUEP_gpbH3FXbzq246E9NFDDCoR_JO71jWP1K3L0BVU0HDgJ6aWxLnXLzs-aHLwoJbw_rnIGEsF-p4Y4sShRpiuA5p2db7HkroiqejtYXh24e_H0LiglXz_kACbDtiQmMrms4HDGOfA8vZDGq6WjSSKM1fgQaW-kSodKDbm0B1GcdcNiq7UGHBa2MN7KJXAzD23GWbU2pDPkSvdoFF3MUn6RX6nuhRcQDQD3TECUDne8GzFJiHpzLxbWbz6GNW79TCbu0EnJkWSY75Gf3La4wUwvLE9Iqdi07mAmQVmXTlIjG3J_P1ktO8LypErLjjhJvplRhkv_kwrhkKFmsC8HuKsC0slUy5p5hTepzNjmYWdoT4m30lbgpQz_UGUUd6pSepa-UIBYsbTThjrmyAh7p_Z5awAPelSGWeJcGSAJXGZW6dHGwqFb431K5q3RCIUeS6TGQzLcdqkTrwzZv9EwE6Gqim5xT_sB1DM7oA975ACdxj1sipifOuX1DTimNpfQyudlMtScgUpw6kAsjhWqxO3ESJ3ZZkl0hObEVTHq-iuw7itZFFNfYB2qpVQUP1aGkdDj3jtMs7K6Un8UJlxepO3CfTDwcowdBjj7HlNoFv1QMzldqujM7g-265An8Hfa-nQRG2k00nuKvSk5-TBfL_oWKtzmMOFFW7y8JmA5P0zE30WVjukA0n36hz8fI1kQj8qyNdiogJmn8uNCjiv37ZHLja68CMB1ntnKCrTx8-b99ygODfisu8_wIbIfudtcCBB2BEzAUZoHTj494TLfv5VeDalj2pdlfNNgo-Qdj20ZBxrWNutRycBKh2VvpWGXDFyOgAn3iNIebAGl7-h9rIzyjjdyUTUq6-OnCONpAqDJitg5NIa3J8UlUpF1z16wMEcGrjt9ppc6ssje5FWE7On3wDSglHgEE9MAG98zu9Ss9PNVuxLM6Ce0om-0TL1QC1voHP9gNy-pq0NvicI7adK9zf0nfnFlCM1mmNLrgr4vuc1LRzqricnGkc_5pyYTMVFAkkTg4wtuosYbdxcdowDFSSesSJYN5vv5Lq-OrfEz9K8dgPD6vIdFe9x6iTSp8hT4B4MCQVSJxoL3XcJ8xegw33kdVO6TUjUIrCKMZVNuubhVV8N9DUc9KXw9R3jBc2DjrMANqt8NP7Bz3gtqwBUtMKU5GwUEoPT0RjkeoDMXzs_riGwHRX3uUIcaXT1SjnzwCgfZdR7aXvcoAy7vZtkM3d6HMFJVX3wVcWlLFDfCn9KJMAKSBRkk3oDZDxHf8hKyJdDdSyWd7RL_FiqM-qIRG_f9yITkj3ZeqMTarnhE908Y7ggOQbOENL_PKPd_4o5ljDOYFxhjpCrmMjz4GSvKfyijSr4kDPVRoyCp8FPrydtiCETf3D509GZocOA-KkoueVD31JqYB34Af0vz0Q-oQ1d4E2O-RQgEnv3X8n3ehJT0-Yn3LFqV3R7GBDukGJoNxy245n7bEVxC4Vg9JdpkWfSR1GWOpMmQT_a_23ksZW6ucfsCjcRHTFPzVbke7dj76hUYt0lintVXkyOB6GD4PW1zRevzwgx13Wrvrd_ekszrfVbERYwE8ra6OQ-nevdlLYWjc9Zdhjp62w9XX3FoQZD_q7YLpYlgt-OdKZQAd0NB_kfHw2dN8TXNcJQI5C-jnUAp4hW1-yJ0XrSWYPaNbbyTK6Ln3gHKBgliAgmyO7NtPSmxgUKihGCDoCjW0h00dyW-vYmVHFYjFLqGKobaf0YM3m3tLzehgba4xKlJjJH4VRVheQ7dtAem_ilIWYNN3RSgQkhvKdj0RXIdd03eu3ZoaKQ8a9rZayqqFKNjXeWZOT2BC-yZfOn8Q5jnVgiDuzWl_6uYjsEiIVPF3GIRNlG6VN_my1xl-a6idQGu_v5Zd489sb_0wtAH1BSbOlDLNUFH6E-DsUDg-jwyWNyrFlWCogtIyPwm5yMrcBc9cS8vgReHMrUecNFPKs2m2K1MGlYqo4H_3gkFigAU1nfWqt75n1L_MiIeMbupYjXsjsy3FgFXI34diazba7j09La9gOnp9fArd0yjasN3j00HocT2EzcSPAMma55g1zeyMSLZXEVnujY_AjT-m3sLib7qGlwN4oY2-gzNoo_5Hf61vV0CdBInkX2O0JurBc0xR7SmzD5IlqSRt9l0PzroTVmk8jgKMHaY2GCLI3zqychuSvOLtUobSA26bpRmWBKrgi83btPysoyo4MTZxw50u-jeA93PvN9j_vZB8-7XLBDxWnhTn-yNKg4ede_BNaLQvpS8PZESRjBDsGu8XSGI-R7zqR6bQZ2EEGkzkaQyHqSFGmgPXkRxTe2Dk2SdI5FWModAlid89x6ZaqXl5b-IdVxo-1gVzMOJ-QezsimGOkHiSl5hl5ZngZPa6Zf0cN6WEbPLVcV1WK7lXm4WdiEdX227PoTBRo1SacqUF9z7vptg1MHNuxRLTuwdVBRK91h9j_EpIDqyBEwDwaxOJiYcNw8WYFNjsKOSjBz_NUPmzTF3BFlwoJmYU1M8ZZjKLIoVe2qVl8KP16jVY_1mTT1hj9NO0WVo-Eup3_es0bCha2RbuWBBQ6eu3kYB1NskDBPcJOiNSL9uZn6S6edSSe15LOSDfUvxdvadbtCj3Ollwc4u0BNd63dUCUSlDUbU4SfX7XaB9OtMxdm2iQIfN-s6OfX3SaLbrrM1L6YL0VjYTP6sIZmlrNw5_avqeklxJYzxCJMjBi9KTy2bO1rV2qR4t6n-nlZW7dgmyEvtTpNFfQ470I5MBm3BRMECboMGpJNjt9Yh1mn0kNhKSJvy1URlMUXFx2QTZlWcisGn8Pynlq5yx0rMNfhOExfgLMYT_vbOO0vbxmyuCyL6z1rp8xNFTYc4CCNRpPzaeq9rX4Z1YRyZ4UZELkd7Mq5FMR72nhJ-VFQpHokkhRVP4JPkmKbEDAiz4sSapMUNpN2jnNfbgLXTH19fOb3tYsGCAG01o9Y2fpmCxj6CKXgiRW-7mx4FdrgMSWEWEA_e_Y7XSzyiGFOkQ3Bjw2iq3GGiBxtlGMgGNfVF_EKD5aYtZ8ORSAO9NDGitrv42dXV-w4TX-a2bnBT4rIlO3c8LdnQXW8KxnlA1PTeUagf86ZKtxpYvJb8dtG-dFNAPw2FH5YeMyU93TW0ErRPshsSIwPI3wW186NtREZIa_HX6f7HscQv-0CZ12HZFpP5U6peUwf-IMHFQpm8ugV2-0Yk2u64QVgNfMwEZz7YLaeFJVEjh2GnA-94WblcdvCu0jyiFQMSdRu984DnHeoNCdvPfv1tF3gApZmQqrnG81gjk2DYIS0EVvwUpQhpUK_uxOZ_K7k-zWXd0Edh9_A8re2sNt0H2SZHnTTVUdqiNTZa0XKbI6E44lk-aYQ8J5k34Yl0eO8nvZoxrMx1TawqzvdwMgaQFNVy_atobiRWeg4yftFR9JKeacwOmLBKJJxuahduKn8YXjOZrhdCQ7XtHLSheRG5Wo6KqoSwuDlrNtOFrHdzn7E5yCO4sRl852vYbwZDbESihjDNsj2NQVgq_3tdL2nIIAqG93BD-z128ZZ0RBBPv3aA9gUSPYyEhIQkL3EfhCzq_Cbc96mbVO3Qsqdwbi6yuC8MnIha6YvdtQAW40WEizH-d4pi75NSHJM8xWr5O0-SncYYXhjI3_ihhKnUroI1Ic36LM5PKW35tSJ2wd43M-YY8rx4EXljW71RjRE-ZUtFU8UA3a4X2KE31GrePrjvbrU7Xh-1EVTkKU_qaXStHabIrAJAoP82lBbzOD7jXZ2dLHGvvZw8y8Fhrqa9OjOmVupi7uNk0rvqK1OnF7q5-n4nNnAqN6do4F2klzmnnCFs5LZQij44TYn_ILS2qp3ZBM01mDm227gPSwwH3v0OlcdEdQqizJtJ2wYhoL-uAlOs185AmT8KtXzjZDAZjhdgvZuqcLXzo9gXEDn0y8lNLYWyCN_2ozITmMJy5_FI2F6I33BfoRA2eh3eDOoCG32UeUr0hHe60oDY4TEgsCqOCC4kTVcCb4ii4xSgQK8SL24LGHUhadkiYPmAnTgau6tpx76plwCVRAtxmU16H_Wx4DP3VDDPi53oWNIHOVLsxyC7GKNPamlZcuMfc87MDadocrN9X56lFdFuZCYffMSIYSzxlepe1vRKAIVBzgcDGkOS_ZIAHiLru8YWe9DQRT4h8mox7KoFMUDiha0egtf7NDEaEoXyzei9K3YqmZErMdaKz571yBVmfno93O74x7MIIb75M1H5j9XvGehyoPxfF_GQsMK9x_4h-S9pEhJP_F2l1D125nBeem5bKxhrfV1uZHPBoad8QxTSi7n8AUJDCVWQY7qs0ilOhWt98A7rVvKfhfk_5dja81DkFUYuFhb3TbuMWVvQB2Tiw_SkeQj4HgFzutbmvXdPT4ApfQXePmi6KNfKA1IfqnGiIQ-69_gBhewa07-b_jaOgaqEFVpwZ08I3XTqkM3yQoxWvej8BeCH2UaDCkYG4_iGwuNIyALH2m2PFlcxb8QttEPvoODEgGz1P1GkNEfh7ha3vqX5-It-DLhq8mrlVqytlcVbCsDsaliSujL7WbeUFb-xjDN6XE-NarcPbLUS0z1PYCSXN_Q4xpqY6i_A-HkjaNhZnpU1imnILfbI6fCN2rDztnFP2lK9BuEj_UE-8zPticvmmopPy0U3MuBjMRXNKqp2Bpyq3QcWUyYUcBbHOy6QpHb1FJ_BISlT-XE2zKDxbTCYig4uAfUGoCFH1RK6nDLn-j0tDG-twp5wZf4FYPbJl7KzNxsPv5afl8iUxVYnD4s6TiMqKK7oDKuY0qhE5fx55_kqOpjPbWM0-WqD-Uqwtmzfw7t3uuu0SMEPWdrmChtVRFGDaT5kIMkt4o79vmUqa9lifFBRyiXlo1M8MbSb2kXKdtTsBljzCzdHrZWQCRm7AwkowxCG3DMqkjxkQt9nHKG3DmAaCUKEge4fqIOQHcSSTvtaMIpoA9cWKuH-OC-FHimU969oEtC3GS68HxLTv9dx3WJ4lisPMf-3JjOB9CgzpmLnYiccf9fSxGoM-y0qZny0aOHqtt05VOfJFJjE5ifJTj4dpBeMrlRwew-cG4Uru2AzgqHFgqlzSnLXTH_MUb7b3paIlxNGLCrcNkzW7KbigZ_5MKio01wVoqcz9PGZxtX44Qb0vowFSCUq5XGQiyDIo9The0GoKujoug3Q9Q-Zd-j92qcmfSYLMRjHO48AykTKyxjXsqWGVNvHJgFpyS2OyaeoFtXtc_5KgNbnwwPvODA-qxmKPo2B8CzlBYm60dljV2kAOE4VdV5fNo0kKNSjZ6qYvQNFovW46J62EEE_TrIQMEMn9-Wk2JhVJbh03QBslPgsgjrY5WbMBXKRez3AkZFRtfR7di7aban2fAuziljCv9CyJszmU1FF0wm5L7O25MPMjOAlVmk9OKeuWTu0sGdvMlULkfDfIIJBEuymQvA6i0qgvIfr1iHP0jNA3mVuxg9bN-wspLpPkrmWWp-ptJ2Zh8SYIs6c5D7EU40jWJ842QQD-BFM_oAH6_diW2HFyT_AJYKvG-94geCJH3sFYt6Je98yv095qf48apzqJ54FUViNTV_jIwG5IOnLDVVHw7NupwKhvixlfjnhqOPSL4-ga6_gbx2HGNKFqpKSIU2PM8jYcdaCjhZtb882AJ2U-N8FJnh5N9C8dPW7fUvNV2o8A9hNdMpcedFyDBx_SHw0lW_T7CTzsZlEOVLSNGII1SlaG_gwhJJZUkq8ZPTCNpCyWDNawmDyGe6Ng4KW-c0Tuzbc5d7m7PrpxY5LLNMFJdSp9DwCxlIzdQOQRCvr0nV0fHEUERi_CUPQa4Mrz7_i8-1SJbJViH5mo0GYhql41O5lXFUpY1RXmlMt873wMHppbu-1F8KrX9l8MNmXRTdSDBNT-Rkr299t41CeGTiPr8VjelxWVikQcaFinsDY-lHJ-CifMG-7RTdm3h9x_cgC6IziaE461O0rWXN9oCfMCxRQFjCsb3esDF-AWSbq9BC2Wjx8RhYzd6SdDL2lqfzhtq7TmEBOwqXGeUIhWkn2CzqrW4Cu-1zZVssUt2KJNTxgtsv5XV9KNE58qKTj7oWlh38EbHEe0kabxvWSz77JEvIA-FI-UbS213uqQZaL9qQgKE2Y5Hd3vEHmuNbtPVJzLpYlU4fQwp44rszXGM1ncx8lCauACa6SPpvzDzfIOXhgVGyO4V5qftlo9HXbOiJcdXtcoWbLaCaFgXjTYQQ9Dmmn6C42Vf57lpzUSCsCww3ij13omaqRlTTSuCYtbhjJQ7-boj6HHMWmi8s_cd7NlghZW8WeOnGN7QBTrIgzttwW1r1UjGliE",
+"id": "rs_06dd13d633fbcd53016b26e8a896b487d2a6313950b2ab369b",
+"additional_properties": {}
+},
+{
+"type": "function_call",
+"call_id": "call_dd9abebbef16477e9d15651b0146a7ba",
+"name": "bash",
+"arguments": "{\"command\":\"cat > sladesk/sla.py <<'EOF'\\nimport csv\\nimport datetime as dt\\nimport logging\\n\\nlog = logging.getLogger(\\\"sladesk.sla\\\")\\n\\nTARGET_HOURS = {\\\"urgent\\\": 4, \\\"high\\\": 8, \\\"normal\\\": 24, \\\"low\\\": 72}\\nBUSINESS_START = 9\\nBUSINESS_END = 17\\n\\n\\ndef normalize_priority(raw):\\n    return raw.strip().lower()\\n\\n\\ndef parse_ts(raw):\\n    if not raw or not raw.strip():\\n        return None\\n    raw = raw.strip()\\n    for fmt in (\\\"%Y-%m-%d %H:%M\\\", \\\"%d/%m/%Y %H:%M\\\"):\\n        try:\\n            return dt.datetime.strptime(raw, fmt)\\n        except ValueError:\\n            pass\\n    raise ValueError(f\\\"Unsupported timestamp: {raw!r}\\\")\\n\\n\\ndef business_hours_between(start, end):\\n    \\\"\\\"\\\"Business hours (Mon-Fri, 09:00-17:00 UTC) between two datetimes.\\\"\\\"\\\"\\n    # Export timestamps are naive UTC. Accept aware datetimes as well by\\n    # converting them to the same UTC representation before comparing.\\n    if start.tzinfo is not None:\\n        start = start.astimezone(dt.timezone.utc).replace(tzinfo=None)\\n    if end.tzinfo is not None:\\n        end = end.astimezone(dt.timezone.utc).replace(tzinfo=None)\\n    if end <= start:\\n        return 0.0\\n\\n    total = dt.timedelta()\\n    day = start.date()\\n    while True:\\n        if day.weekday() < 5:\\n            opening = dt.datetime.combine(day, dt.time(BUSINESS_START))\\n            closing = dt.datetime.combine(day, dt.time(BUSINESS_END))\\n            overlap_start = max(start, opening)\\n            overlap_end = min(end, closing)\\n            if overlap_end > overlap_start:\\n                total += overlap_end - overlap_start\\n        if day == end.date():\\n            break\\n        day += dt.timedelta(days=1)\\n    return total.total_seconds() / 3600\\n\\n\\ndef is_breached(ticket, as_of):\\n    target = TARGET_HOURS[normalize_priority(ticket[\\\"priority\\\"])]\\n    created = parse_ts(ticket[\\\"created_at\\\"])\\n    responded = parse_ts(ticket[\\\"first_response_at\\\"])\\n    return business_hours_between(created, responded if responded is not None else as_of) > target\\n\\n\\ndef breach_rate(tickets, as_of):\\n    total = breached = 0\\n    for ticket in tickets:\\n        total += 1\\n        breached += is_breached(ticket, as_of)\\n    if not total:\\n        return 0.0\\n    # Compute tenths of a percent exactly, rounding ties up without floats.\\n    tenths, remainder = divmod(1000 * breached, total)\\n    if 2 * remainder >= total:\\n        tenths += 1\\n    return tenths / 10\\n\\n\\ndef load_tickets(path):\\n    rows = []\\n    with open(path, newline=\\\"\\\") as fh:\\n        for row in csv.DictReader(fh):\\n            log.debug(\\\"parsed ticket row %r\\\", row)\\n            rows.append(row)\\n    return rows\\nEOF\\ncat > sladesk/__init__.py <<'EOF'\\n\\\"\\\"\\\"Support queue SLA calculations.\\\"\\\"\\\"\\nEOF\\npython -m unittest\",\"timeout_s\":600}",
+"status": "completed",
+"hosted": false,
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8a8ac0c87d2a675e8572a286f51"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8a8ac0c87d2a675e8572a286f51",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_7",
+"additional_properties": {
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+},
+"_group": {
+"id": "group_msg_7",
+"kind": "tool_call",
+"index": 5,
+"has_reasoning": true,
+"token_count": 879,
+"token_count_basis": 2
+},
+"_excluded": false
+}
+},
+{
+"type": "message",
+"role": "tool",
+"contents": [
+{
+"type": "function_result",
+"call_id": "call_dd9abebbef16477e9d15651b0146a7ba",
+"result": "stderr: ......\n----------------------------------------------------------------------\nRan 6 tests in 0.110s\n\nOK\n\nexit_code: 0\n[turn 4 | context 9,570 of 32,000 tok | in 19,549 (cache read 8,580, write 9,567) / out 1,278 (reasoning 314) tok | $0.02 of $0.50 | 0m18s]",
+"items": [
+{
+"type": "text",
+"text": "stderr: ......\n----------------------------------------------------------------------\nRan 6 tests in 0.110s\n\nOK\n\nexit_code: 0\n[turn 4 | context 9,570 of 32,000 tok | in 19,549 (cache read 8,580, write 9,567) / out 1,278 (reasoning 314) tok | $0.02 of $0.50 | 0m18s]",
+"additional_properties": {}
+}
+],
+"id": "af-call-ae86b705a4764ad1b921280aa7f22531",
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8a8ac0c87d2a675e8572a286f51"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8a8ac0c87d2a675e8572a286f51",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_8",
+"additional_properties": {
+"_group": {
+"id": "group_msg_7",
+"kind": "tool_call",
+"index": 5,
+"has_reasoning": true,
+"token_count": 166,
+"token_count_basis": 2
+},
+"_excluded": false,
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+}
+}
+},
+{
+"type": "message",
+"role": "assistant",
+"contents": [
+{
+"type": "text_reasoning",
+"text": "",
+"protected_data": "gAAAAABrJuiyZL3QOtV9G6S6FEJ_FjqtQRHt5VqmeNTn74A_M90i408r29mgDkeLmyqTZO8DlhMmMcpt3jT8s7jG5eORamwrtu5yTM29CaFYmDCNZ3aEpJcYGdhblFVpgeYGXrda_N6aibjNdfLM5ChgRO9zP0spO2sb3y4V4aynjIDeLylF7C6WQk0aRKquolOKvjYR1nYcUH8C_8F83ukrzP99Uf2mSYXUW1Rm7x5tiRA_BK6lNNAxM3fFuPo5WLNS2V5OZDMyiUXTVSAW3yZPHQpsVk7_TX1-1SHIVjSPQvRj9GZ-SrcZ67pEFMyFBzOUq2_L4c_BTLQWhELcWTLPHWwqsA-SdEbU85S4gHZQTeHMLA6GkFl1WTYbf5nphy16od5NVqD6Xs59cWAKeFXmKVUH9OmHWCe0zelCc4W5GyDyXT2kLWg-FMfj9ixOC1kDiWzvncLpCfJGSk57Bd1GOO3aEDUOe52Pe8QPua_oeZPduMjdcZCC45uVEraJVhY3U0qH34kFzwjukcTn1uomifOFkAqorl32f-24hl8vcttKHJMxUhpRClVs2O_fdMVQGpDmEMsacDXMWzuwqUfcqHfOHKRvRx6JBSlS-XzKbXpe_-EP4CNl_dqHEYHaOlg2OIfYsllcdJVC8L0v8DMugloMl5FTYZm3Xo6zSFVN-fOyPbExg3dmjaH7IFlhLobk2e5K0cFMB6rhj5n5gwOGy-e3F-Qoq_iST-oVBPFoAWmzjFoec6xUDq7yb_8LOhadIw5mdZhHZ6em1JofYhZiV0xgJFUYp_8bZY0gg5_vAnMIRBdLrN4WMOJgT_zXF19yNPd7ACSas5nKD67PcRdV6Mhz0CuQ9Do90GQcQyG6B4M_kMiV1fFRXR4x4e6Oiv90xlciFVfUF_uRL8EGTJLxo7oDgJ0XDIjKVYOQanr2mqHgTJ7158qEAM-eOqWiVzu-fXKFxRRwJgwpm1U1TO6jY8D7xSzdj1MYNODhUdujzU1IWFtHRJhPFLDdVVNIwfAUXmlONOT_LWnEFjNsJAvhIXtBXtLTY1V7HfIbiBekWbszWYGMM1InY_9vD0T5sqRkI4fUNHa8ECb0Uh4Di5jSQ1f1lz5fc1F4XRaXczooBFgjTAbhb9H2YmS2vBbpCqo-8Ep9QH3HOstli6NRc5VSIHTS5fcahHpj2fEBxRvwKCn9hhGydAssH3_LRYXun3mdBPcSemoem5Q68KNhMW64DA5PQM1Wl5-mJ2UOaufJ3A4NHas9zx0yvfdRtQUgtKCKxUQau30IvcAw9wNR7WeV7211j7llPddmSqEMl2q-i6m02eE6B2Ha77ZITRAr1CMn1dvbKRPtzBv26pK-wLiHERdTq4pGoTSTqzWQ7gE7y5FuQkucmfxw9aVuTNd-0rmTwOnZP-uEZZvdXHqOSJxIvOc3DbJVoiCvvv-xgWAkuy1t6hDgon_DFcp5W3QZXxsDbq4ogKBtx0JPYdwjO7x_c8-9aRf2Tlo5uEjj4mSAhAJuo0ZHsRLf58QkdJy1OB5288ZDdkFshR5LaJiStC56SPSLaABfARN4ohap4wR1mQPTioqRfOD9Bl5mulhMyNRYoZ50OPWpvewNQzm1w9EecKZweQ6gzmMSYZf_4SzrvAYoWGxHpS24wXEMk4RAeFkuZJIvHiK-N2qNWMf8NIFJeN7xNC-3jcHEKGKmOthB_Vi6hPGvsDh3i62Kzi0p5nRdEMwt2hcIE7m-GHJGtzXNDY9SBxDTWOyXxtshJPyEOTHmTxZpoIbonLYMFd6l22gdrnNGmhZL5Q695sf30NSkVkVTL5Bu-WFd2tQgiDb3QTUQSkjGLbsjmhdQQpeziHmDMhyIY11r5lKkKE3bgjRjqSW1BlOII8HXSkrQ-HMNs9adecUkMPsn8SsV_VMcx5sicwAJJCUOQ5CDWIeuk_EKQQYKlsI9Ev59PckyC_fzkVfuysyFO1cZJcdchQL62Io41Es9xCRqghH0UHNBy-v55FvJJphOL25JGcrRH3Ilanhi09DVw6uz-56GA93f81xwlRZf8mq0GSg_U9CIiM0S35g7NBnjsecG3GSWiIM5uxZSZytjMyOrSmCEQLW5BMzFUMHEw0E-aj8EIpZyU-gKjnS8c1NsBpR6mtUkNZzf5xeCK_U0nMWvM39gzgxsYGD7M4cCETpzW07pxtHmpP0AA4zjADmUStq77GUonR1YIxejXxnbG6V4-JarTPTT54tshITamomlgAKMpYR2LElsdrSxjZuigLghtm1z5R3W3cTxjs38a02m-lCWLeo3qwqTMNYlkXk_NUd1-TpXxMSc3euDX2f4SRerTZocpEspgoV03-WvLPgrh2HUYMPN724EKjsh-lqdxqVxYx2MTMdISjtxFvfOfGGyzvp_7J3EW2aN5s9fK_KP21UW6W31psaxIZ-w2aeZpLCeQlXNedKD7iWJV3Lv0HM-O-anvuZFPoJp4GgzMywda6m4P2Vbo4nmPRG7-Np1jRvGa7qjjdBu0GBPDNwleKCedAL3Wpgb_SAr2z9vEHu_XbeK3lL8XO4mecyX9BxM0LsYkysjzV8x5zHR2vRPDM9SBQQv-RdZTeN-QP31iWLWr_OQ9VuCnUNiuY0-H0UtGr0HTgQRdvay5r13pDBHRMnhQPr5lsjeu66GCqd37CSPFc9bHCeK0215sbdzqtYjvOd7lQ2Sdf4RGS7cnoY7DusALq2E1ux_058pH3dK1rNn9G4cdZqDxdddo-tKEvfzE1pyrZT2o12BPXSG4tEdi0EraHh0dtsGn0ztynuiRZAi8qp_vCO69DQObwR3Ear3MK5m61EL-53ixPfKQq0Te1pH_n6gbGgTDWWkAE5IwzHjoKr1kZkdsTyYjldnD8xT7UtZe5RvEgHR0Wj16-yRB0ve37JttGfc_FdXvOeFYIvp62DiGjronc6g7kK3x3PMdk5KaTxhStrg3WwZoc7a5AEUQk8JZOCXHJ9j15STFyIgafave8__ccRhCe6q4Mvv-4aVE6DEtEVPDSlCUrhvFlgWfRx4FFN8QJ946j0VqqoG2L4_Ihju9BCx-MlDzrSuDfV6nPDKcMsw_e1KXDQ8G3i4aM5zhDSyqHuSnY-zYufY9rhD-B7BtR2IcbDxdcTffk1Zl_UbPZRLLoqT1ynsTpsse26Ot7VoTZ4UcY1Fs-zZ4llY5Z6cEZw8cy4-JOhqGceVLMhE8NNmNGAaUvBE6f27hvfhS8t9wQtQyKMZzzf6AHf5iwmDpyhwvueHKFskkH0UFd-CNjL_dzf1ef-HysuHv8RJVBpqGlCQtSB77lqCxLJ3o62JvJga5SywsmkychtD8874ye_NWlMbYtdhuoLEldtH31PzyQSImx-TUYAhHNEJ_JylEcEUmDtcsbUEDE9xFhfBTdud0-jznjKbAl-2H7Qwb5x7HzfALMiuUKX5IxSnns47NdBfJ4JK5zn0cQJgid7gHuIYZ0CgjNRf7qQ8Pm0JK1Xy-1emsTM1jhimPPfERZBZux7nPPhzN2vJ_-JFi7rUHP6hieQrOarm0bnlcY-dAwp6rFoZ5AK_wuixLyiQviQmCmEZY89njP_o9Zmq5hJPo78gtG7wirpS8pwBuI3jxa95S7J7dGxvNHwlsSGpItN69csQu-Gvf9Y_KadBQQRMT_iBU64-1BdryJYwVmDhFk8pwVWDbQD8BoP_sTEOIsVi98IRktJmYEMhE0QInrvJYSu4Etg7hn1W_JCSEghNyxr_b6fvQHHQaOtbwVjPM6SAqhxwQ8Lm_A7OPTKELOcwcrXS3tmNYOMOc3yCeIjYdfAU1MY5tmZfvs-fdG5GhQKmlCfYp4jTdOHn_a30uaO0PeZV-7BYJxbHmYlydpaJIG3jQMbYdWMDG_uPc3RvSBGCWS2_0OvWT4zELmRwpql3h5eFT_vuibGHfnBOpJxtfU7TA5ugvny1NetOaW6ml82D0g77ao4_1u7N6NIXvm0XG9GHt5e0HF39WefdmdgfwyDqMhvVfjN2_edRYD-3qEHz9K96RAuZnAN6apgAn_GqV2eAh3fHJa5k8of9Ylz0Dwfn_sEWYm-y8VBykqt9auegT2FfscpcSn0SYv2jN5nHPlOgkF4GtorMfhbE8vOJGD97TWg-5BG9AvoPfW7wAaz0-nPxeMu6_eJT",
+"id": "rs_06dd13d633fbcd53016b26e8b2c5ec87d2ab54ddd2228b93a8",
+"additional_properties": {}
+},
+{
+"type": "function_call",
+"call_id": "call_b9a352ceab284d9886fdc72c3251fbcd",
+"name": "bash",
+"arguments": "{\"command\":\"python - <<'PY'\\nfrom datetime import datetime, timezone, timedelta\\nfrom sladesk.sla import *\\nassert business_hours_between(datetime(2026,3,6,16), datetime(2026,3,9,10)) == 2\\nassert business_hours_between(datetime(2026,3,7,9), datetime(2026,3,8,17)) == 0\\nassert business_hours_between(datetime(2026,3,9,8), datetime(2026,3,9,18)) == 8\\nassert business_hours_between(datetime(2026,3,9,12), datetime(2026,3,9,9)) == 0\\nassert business_hours_between(datetime(2026,3,9,9), datetime(2026,3,9,12,tzinfo=timezone(timedelta(hours=2)))) == 1\\nb = {'priority':' Urgent ', 'created_at':'2026-03-16 09:00','first_response_at':''}\\no = {'priority':'urgent','created_at':'2026-03-16 09:00','first_response_at':'2026-03-16 13:00'}\\nas_of = datetime(2026,3,16,14)\\nassert not is_breached(o, as_of)\\nassert breach_rate(iter([b]+[o]*15), as_of) == 6.3\\nassert breach_rate([], as_of) == 0.0\\nprint('Additional edge checks passed')\\nPY\"}",
+"status": "completed",
+"hosted": false,
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8b2d11487d29007de5a5f3896b3"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8b2d11487d29007de5a5f3896b3",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_9",
+"additional_properties": {
+"_attribution": {
+"source_id": "file_history",
+"source_type": "FileHistoryProvider"
+},
+"_group": {
+"id": "group_msg_9",
+"kind": "tool_call",
+"index": 6,
+"has_reasoning": true,
+"token_count": 372,
+"token_count_basis": 2
+},
+"_excluded": false
+}
+},
+{
+"type": "message",
+"role": "tool",
+"contents": [
+{
+"type": "function_result",
+"call_id": "call_b9a352ceab284d9886fdc72c3251fbcd",
+"result": "Additional edge checks passed\nexit_code: 0\n[turn 5 | context 10,745 of 32,000 tok | in 30,294 (cache read 18,147, write 10,742) / out 1,688 (reasoning 383) tok | $0.02 of $0.50 | 0m23s]",
+"items": [
+{
+"type": "text",
+"text": "Additional edge checks passed\nexit_code: 0\n[turn 5 | context 10,745 of 32,000 tok | in 30,294 (cache read 18,147, write 10,742) / out 1,688 (reasoning 383) tok | $0.02 of $0.50 | 0m23s]",
+"additional_properties": {}
+}
+],
+"id": "af-call-af4946414fed4fd5aa49288dcde9eb9b",
+"additional_properties": {
+"openai": {
+"item_id": "fc_06dd13d633fbcd53016b26e8b2d11487d29007de5a5f3896b3"
+},
+"fc_id": "fc_06dd13d633fbcd53016b26e8b2d11487d29007de5a5f3896b3",
+"status": "completed"
+}
+}
+],
+"message_id": "msg_10",
+"additional_properties": {
+"_group": {
+"id": "group_msg_9",
+"kind": "tool_call",
+"index": 6,
+"has_reasoning": true,
+"token_count": 145,
+"token_count_basis": 2
+},
+"_excluded": false
+}
+}
+]

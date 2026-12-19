@@ -1,0 +1,86 @@
+{
+ "model": "gpt-6.1-terra",
+ "order_seed": 2612,
+ "trials": 4,
+ "tasks": [
+  "sprint"
+ ],
+ "arms": [
+  "freehand",
+  "fixed",
+  "host_compact"
+ ],
+ "total_cap_usd": 6.0,
+ "per_run_budget_usd": 0.5,
+ "context_limit_tokens": 32000,
+ "host_compaction_window_divisor": 2,
+ "versions": {
+  "agent-framework-core": "1.27.0",
+  "agent-framework-openai": "1.18.2",
+  "agent-framework-tools": "1.0.0b261218",
+  "openai": "3.74.1",
+  "sandbox_image": "python@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76"
+ },
+ "order": [
+  [
+   "sprint",
+   "host_compact",
+   4
+  ],
+  [
+   "sprint",
+   "host_compact",
+   2
+  ],
+  [
+   "sprint",
+   "freehand",
+   4
+  ],
+  [
+   "sprint",
+   "fixed",
+   2
+  ],
+  [
+   "sprint",
+   "fixed",
+   3
+  ],
+  [
+   "sprint",
+   "host_compact",
+   3
+  ],
+  [
+   "sprint",
+   "fixed",
+   1
+  ],
+  [
+   "sprint",
+   "freehand",
+   2
+  ],
+  [
+   "sprint",
+   "freehand",
+   1
+  ],
+  [
+   "sprint",
+   "freehand",
+   3
+  ],
+  [
+   "sprint",
+   "fixed",
+   4
+  ],
+  [
+   "sprint",
+   "host_compact",
+   1
+  ]
+ ]
+}
