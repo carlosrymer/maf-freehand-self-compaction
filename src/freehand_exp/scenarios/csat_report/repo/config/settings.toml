@@ -1,0 +1,10 @@
+# Shared ops config — read by the CSAT report, the dashboards and the paging rules.
+# Do not rename keys without updating every consumer.
+
+[report]
+csat_threshold = 4
+min_responses = 5
+exclude_segments = ["internal", "test"]
+
+[paging]
+low_csat_page_below = 60.0
