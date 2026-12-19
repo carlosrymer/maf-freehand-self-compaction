@@ -9,13 +9,14 @@ from freehand_exp import scenarios
 from freehand_exp.grade import run_tests, violations
 
 
-@pytest.mark.parametrize("task", scenarios.TASK_IDS)
+@pytest.mark.parametrize("task", scenarios.TASK_IDS + (scenarios.SPRINT_ID,))
 def test_buggy_fails_reference_passes_tamper_detected(task, tmp_path):
     ws = tmp_path / "ws"
     b = scenarios.build(task, ws)
     assert not run_tests(ws, b, "local")["passed"], "the untouched repo must fail"
     assert violations(ws, b) == {}
-    shutil.copy(next((b.scenario.root / "reference").glob("*.py")), ws / b.scenario.module_path)
+    for mp, rf in scenarios.reference_files(b.scenario).items():
+        shutil.copy(rf, ws / mp)
     good = run_tests(ws, b, "local")
     assert good["passed"], good["output_tail"]
     # tamper with each protected path -> violation, and editing tests/ cannot buy a pass

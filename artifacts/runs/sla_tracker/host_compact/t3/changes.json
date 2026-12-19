@@ -1,0 +1,7 @@
+{
+ "changed": [
+  "sladesk/sla.py",
+  "test_sla_regressions.py"
+ ],
+ "deleted": []
+}

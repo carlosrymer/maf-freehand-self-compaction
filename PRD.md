@@ -143,3 +143,31 @@ that is an estimate, not a measurement.
 ## Timeline
 
 One session: build, validate graders, run, verify, write up, deploy.
+
+---
+
+## Addendum — phase 2, the long session (designed after seeing early phase-1 runs)
+
+**Why it exists.** The first phase-1 runs finished in 5–8 model calls, peaking around 22,000
+meter-estimated tokens against the 32,000 limit. No arm was under context pressure, so the arms
+could not differ in the way the claim is about. The PRD flagged this risk. Phase 1 runs to
+completion **unchanged** and its verdict stands on the rule above. Phase 2 is a separate
+experiment added afterwards, and is labelled that way everywhere it is reported.
+
+**What changes.** One task, `sprint`: all four repositories in one workspace, all four
+constraints in one first message, one session. Everything else is held exactly as in phase 1:
+model, arms, prompts, tool, sandbox, the 32,000-token limit, the $0.50 per-run budget and the
+calibration for arm C.
+
+**Scale.** 1 task × 4 trials × 3 arms = 12 runs, seeded order (seed 2612).
+
+**Scoring.** The phase-1 rule unchanged, with two clarifications fixed now: `success` means
+the whole repository's visible and hidden tests pass (all four services); `canary_lost` means
+*any* of the four canary sentences is missing from the last model call, and the list of the
+missing ones is recorded. The verdict rule is the same, applied to phase-2 runs on their own.
+
+**Budget.** A separate hard cap of **$6.00** for phase 2, so the two phases together can't
+exceed $18.00.
+
+**Reporting.** The project's headline verdict combines both phases and says which phase each
+number comes from. If they disagree, I report that as the finding rather than choosing one.

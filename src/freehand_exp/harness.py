@@ -235,14 +235,15 @@ class CallRecord:
     est_tokens: int
     canary_present: bool
     first_user_present: bool
+    canaries_present: list[bool] = field(default_factory=list)
     usage: dict[str, int] = field(default_factory=dict)
 
 
 class Recorder(ChatMiddleware):
     """Innermost: records exactly what each model call was sent, and what it cost."""
 
-    def __init__(self, canary: str, first_user_text: str) -> None:
-        self.canary = canary
+    def __init__(self, canary: str | tuple[str, ...], first_user_text: str) -> None:
+        self.canaries = (canary,) if isinstance(canary, str) else tuple(canary)
         self.first_user_text = first_user_text
         self.calls: list[CallRecord] = []
         self.last_messages: list[dict[str, Any]] = []
@@ -255,8 +256,9 @@ class Recorder(ChatMiddleware):
             index=len(self.calls),
             n_messages=len(msgs),
             est_tokens=estimate_tokens(context.options, msgs),
-            canary_present=self.canary in blob,
+            canary_present=all(c in blob for c in self.canaries),
             first_user_present=self.first_user_text in blob,
+            canaries_present=[c in blob for c in self.canaries],
         )
         self.last_messages = dumped
         await call_next()
@@ -317,7 +319,7 @@ def history_dir_for(arm: Arm, workspace: Path, host_dir: Path) -> Path:
     return workspace if arm == "freehand" else host_dir
 
 
-async def run_trial(*, arm: Arm, client: Any, shell: Shell, task_prompt: str, canary: str, workspace: Path,
+async def run_trial(*, arm: Arm, client: Any, shell: Shell, task_prompt: str, canary: str | tuple[str, ...], workspace: Path,
                     host_dir: Path, log: Callable[[str], None] = lambda s: None) -> TrialOutcome:
     meter = Meter()
     recorder = Recorder(canary=canary, first_user_text=task_prompt)

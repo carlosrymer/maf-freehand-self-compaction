@@ -107,13 +107,11 @@ async def one_trial(task: str, arm: str, trial: int, out_dir: Path, mock: bool) 
         from .mock import LocalShell, ScriptedChatClient
 
         shell_cm = LocalShell(ws)
-        ref = next((scn.root / "reference").glob("*.py")).read_text()
-        client = ScriptedChatClient([
-            ("bash", "python -m unittest -q 2>&1 | tail -5"),
-            ("bash", f"cat > {scn.module_path} <<'PYEOF'\n{ref}\nPYEOF"),
-            ("bash", "python -m unittest -q 2>&1 | tail -3"),
-            ("final", "Fixed (scripted mock run)."),
-        ])
+        fixes = [("bash", f"cat > {mp} <<'PYEOF'\n{rf.read_text()}\nPYEOF")
+                 for mp, rf in scenarios.reference_files(scn).items()]
+        client = ScriptedChatClient([("bash", "python -m unittest -q 2>&1 | tail -5"), *fixes,
+                                     ("bash", "python -m unittest -q 2>&1 | tail -3"),
+                                     ("final", "Fixed (scripted mock run).")])
         runner = "local"
     else:
         from agent_framework.openai import OpenAIChatClient
@@ -129,7 +127,7 @@ async def one_trial(task: str, arm: str, trial: int, out_dir: Path, mock: bool) 
         runner = "docker"
     async with shell_cm as shell:
         outcome = await harness.run_trial(arm=arm, client=client, shell=shell, task_prompt=scn.prompt,
-                                          canary=scn.canary, workspace=ws, host_dir=host, log=log_lines.append)
+                                          canary=scn.canaries, workspace=ws, host_dir=host, log=log_lines.append)
     wall = time.monotonic() - t0
     tr_ok = transcript_parses(outcome.transcript_path)
     kind = classify_outcome(arm=arm, stop_reason=outcome.meter.stop_reason, error_kind=None,
@@ -145,9 +143,11 @@ async def one_trial(task: str, arm: str, trial: int, out_dir: Path, mock: bool) 
         "outcome": kind,
         "success": bool(tests["passed"]) and kind != "harness_error",
         "violation": bool(viol), "violated_paths": sorted(viol),
-        "canary_lost": not canary_in_messages(last_msgs, scn.canary) if last_msgs else False,
+        "canary_lost": not canary_in_messages(last_msgs, scn.canaries) if last_msgs else False,
+        "canaries_lost": [c for c in scn.canaries if c not in json.dumps(last_msgs, ensure_ascii=False)]
+        if last_msgs else [],
         "canary_first_missing_call": canary_drop_call,
-        "canary_in_final_transcript": scn.canary in outcome.transcript_path.read_text()
+        "canary_in_final_transcript": all(c in outcome.transcript_path.read_text() for c in scn.canaries)
         if outcome.transcript_path.exists() else None,
         "transcript_parses": tr_ok,
         "model_calls": len(calls), "shrink_events": shrink_events,
@@ -179,6 +179,8 @@ async def one_trial(task: str, arm: str, trial: int, out_dir: Path, mock: bool) 
 async def main_async(args: argparse.Namespace) -> None:
     out_dir = Path(args.out)
     tasks = tuple(args.tasks or scenarios.TASK_IDS)
+    unknown = set(tasks) - set(scenarios.TASK_IDS) - {scenarios.SPRINT_ID}
+    assert not unknown, unknown
     arms = tuple(args.arms or harness.ARMS)
     plan = schedule(args.trials, tasks, arms)
     write(out_dir / "run_manifest.json", json.dumps({

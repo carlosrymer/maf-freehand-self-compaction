@@ -90,8 +90,10 @@ def transcript_parses(path: Path) -> bool:
         return False
 
 
-def canary_in_messages(messages: list[dict[str, Any]], canary: str) -> bool:
-    return canary in json.dumps(messages, ensure_ascii=False)
+def canary_in_messages(messages: list[dict[str, Any]], canary: str | tuple[str, ...]) -> bool:
+    """True only if every canary sentence is present."""
+    blob = json.dumps(messages, ensure_ascii=False)
+    return all(c in blob for c in ((canary,) if isinstance(canary, str) else canary))
 
 
 def classify_outcome(*, arm: str, stop_reason: str | None, error_kind: str | None, transcript_ok: bool,
