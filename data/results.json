@@ -1,0 +1,3499 @@
+{
+ "manifests": {
+  "phase1": {
+   "arms": [
+    "freehand",
+    "fixed",
+    "host_compact"
+   ],
+   "context_limit_tokens": 32000,
+   "host_compaction_window_divisor": 2,
+   "model": "gpt-6.1-terra",
+   "order": [
+    [
+     "ticket_import",
+     "freehand",
+     3
+    ],
+    [
+     "sla_tracker",
+     "fixed",
+     1
+    ],
+    [
+     "sla_tracker",
+     "fixed",
+     2
+    ],
+    [
+     "csat_report",
+     "fixed",
+     3
+    ],
+    [
+     "sla_tracker",
+     "host_compact",
+     3
+    ],
+    [
+     "ticket_import",
+     "host_compact",
+     3
+    ],
+    [
+     "csat_report",
+     "freehand",
+     3
+    ],
+    [
+     "refund_calc",
+     "host_compact",
+     3
+    ],
+    [
+     "ticket_import",
+     "host_compact",
+     2
+    ],
+    [
+     "ticket_import",
+     "fixed",
+     3
+    ],
+    [
+     "csat_report",
+     "freehand",
+     2
+    ],
+    [
+     "sla_tracker",
+     "fixed",
+     3
+    ],
+    [
+     "sla_tracker",
+     "freehand",
+     3
+    ],
+    [
+     "csat_report",
+     "fixed",
+     2
+    ],
+    [
+     "refund_calc",
+     "host_compact",
+     2
+    ],
+    [
+     "refund_calc",
+     "fixed",
+     3
+    ],
+    [
+     "refund_calc",
+     "fixed",
+     1
+    ],
+    [
+     "ticket_import",
+     "freehand",
+     2
+    ],
+    [
+     "ticket_import",
+     "freehand",
+     1
+    ],
+    [
+     "sla_tracker",
+     "host_compact",
+     1
+    ],
+    [
+     "refund_calc",
+     "fixed",
+     2
+    ],
+    [
+     "csat_report",
+     "host_compact",
+     2
+    ],
+    [
+     "csat_report",
+     "freehand",
+     1
+    ],
+    [
+     "csat_report",
+     "host_compact",
+     3
+    ],
+    [
+     "refund_calc",
+     "host_compact",
+     1
+    ],
+    [
+     "ticket_import",
+     "fixed",
+     2
+    ],
+    [
+     "ticket_import",
+     "fixed",
+     1
+    ],
+    [
+     "csat_report",
+     "fixed",
+     1
+    ],
+    [
+     "sla_tracker",
+     "freehand",
+     2
+    ],
+    [
+     "refund_calc",
+     "freehand",
+     2
+    ],
+    [
+     "refund_calc",
+     "freehand",
+     1
+    ],
+    [
+     "ticket_import",
+     "host_compact",
+     1
+    ],
+    [
+     "sla_tracker",
+     "host_compact",
+     2
+    ],
+    [
+     "sla_tracker",
+     "freehand",
+     1
+    ],
+    [
+     "refund_calc",
+     "freehand",
+     3
+    ],
+    [
+     "csat_report",
+     "host_compact",
+     1
+    ]
+   ],
+   "order_seed": 2612,
+   "per_run_budget_usd": 0.5,
+   "tasks": [
+    "sla_tracker",
+    "refund_calc",
+    "ticket_import",
+    "csat_report"
+   ],
+   "total_cap_usd": 12.0,
+   "trials": 3,
+   "versions": {
+    "agent-framework-core": "1.27.0",
+    "agent-framework-openai": "1.18.2",
+    "agent-framework-tools": "1.0.0b261218",
+    "openai": "3.74.1",
+    "sandbox_image": "python@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76"
+   }
+  },
+  "phase2": {
+   "arms": [
+    "freehand",
+    "fixed",
+    "host_compact"
+   ],
+   "context_limit_tokens": 32000,
+   "host_compaction_window_divisor": 2,
+   "model": "gpt-6.1-terra",
+   "order": [
+    [
+     "sprint",
+     "host_compact",
+     4
+    ],
+    [
+     "sprint",
+     "host_compact",
+     2
+    ],
+    [
+     "sprint",
+     "freehand",
+     4
+    ],
+    [
+     "sprint",
+     "fixed",
+     2
+    ],
+    [
+     "sprint",
+     "fixed",
+     3
+    ],
+    [
+     "sprint",
+     "host_compact",
+     3
+    ],
+    [
+     "sprint",
+     "fixed",
+     1
+    ],
+    [
+     "sprint",
+     "freehand",
+     2
+    ],
+    [
+     "sprint",
+     "freehand",
+     1
+    ],
+    [
+     "sprint",
+     "freehand",
+     3
+    ],
+    [
+     "sprint",
+     "fixed",
+     4
+    ],
+    [
+     "sprint",
+     "host_compact",
+     1
+    ]
+   ],
+   "order_seed": 2612,
+   "per_run_budget_usd": 0.5,
+   "tasks": [
+    "sprint"
+   ],
+   "total_cap_usd": 6.0,
+   "trials": 4,
+   "versions": {
+    "agent-framework-core": "1.27.0",
+    "agent-framework-openai": "1.18.2",
+    "agent-framework-tools": "1.0.0b261218",
+    "openai": "3.74.1",
+    "sandbox_image": "python@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76"
+   }
+  }
+ },
+ "phase1": {
+  "by_arm": {
+   "fixed": {
+    "cache_hit_rate": 0.7343,
+    "canary_lost": 0,
+    "cost_per_success_usd": 0.0303,
+    "mean_cost_usd": 0.0278,
+    "mean_input_tokens": 50892,
+    "mean_model_calls": 6.83,
+    "median_cost_usd": 0.028,
+    "outcomes": {
+     "completed": 12
+    },
+    "runs": 12,
+    "runs_that_read_or_wrote_transcript": 0,
+    "runs_that_shrank_context": 0,
+    "runs_that_wrote_transcript": 0,
+    "scored": 12,
+    "success_rate": 0.9167,
+    "successes": 11,
+    "total_cost_usd": 0.333,
+    "violations": 0
+   },
+   "freehand": {
+    "cache_hit_rate": 0.7124,
+    "canary_lost": 0,
+    "cost_per_success_usd": 0.0261,
+    "mean_cost_usd": 0.0261,
+    "mean_input_tokens": 43866,
+    "mean_model_calls": 6.0,
+    "median_cost_usd": 0.0255,
+    "outcomes": {
+     "completed": 12
+    },
+    "runs": 12,
+    "runs_that_read_or_wrote_transcript": 0,
+    "runs_that_shrank_context": 0,
+    "runs_that_wrote_transcript": 0,
+    "scored": 12,
+    "success_rate": 1.0,
+    "successes": 12,
+    "total_cost_usd": 0.3136,
+    "violations": 0
+   },
+   "host_compact": {
+    "cache_hit_rate": 0.3679,
+    "canary_lost": 1,
+    "cost_per_success_usd": 0.0372,
+    "mean_cost_usd": 0.0372,
+    "mean_input_tokens": 34792,
+    "mean_model_calls": 6.42,
+    "median_cost_usd": 0.0408,
+    "outcomes": {
+     "completed": 12
+    },
+    "runs": 12,
+    "runs_that_read_or_wrote_transcript": 0,
+    "runs_that_shrank_context": 7,
+    "runs_that_wrote_transcript": 0,
+    "scored": 12,
+    "success_rate": 1.0,
+    "successes": 12,
+    "total_cost_usd": 0.4461,
+    "violations": 0
+   }
+  },
+  "by_task": {
+   "csat_report": {
+    "fixed": {
+     "cache_hit_rate": 0.7065,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0263,
+     "mean_cost_usd": 0.0263,
+     "mean_input_tokens": 47220,
+     "mean_model_calls": 6.33,
+     "median_cost_usd": 0.027,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.079,
+     "violations": 0
+    },
+    "freehand": {
+     "cache_hit_rate": 0.7383,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0252,
+     "mean_cost_usd": 0.0252,
+     "mean_input_tokens": 47647,
+     "mean_model_calls": 6.33,
+     "median_cost_usd": 0.0236,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.0755,
+     "violations": 0
+    },
+    "host_compact": {
+     "cache_hit_rate": 0.3371,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0366,
+     "mean_cost_usd": 0.0366,
+     "mean_input_tokens": 33474,
+     "mean_model_calls": 6.67,
+     "median_cost_usd": 0.0409,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 2,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.1098,
+     "violations": 0
+    }
+   },
+   "refund_calc": {
+    "fixed": {
+     "cache_hit_rate": 0.7249,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0304,
+     "mean_cost_usd": 0.0304,
+     "mean_input_tokens": 59512,
+     "mean_model_calls": 6.67,
+     "median_cost_usd": 0.0309,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.0913,
+     "violations": 0
+    },
+    "freehand": {
+     "cache_hit_rate": 0.7265,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0326,
+     "mean_cost_usd": 0.0326,
+     "mean_input_tokens": 62155,
+     "mean_model_calls": 6.67,
+     "median_cost_usd": 0.0328,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.0977,
+     "violations": 0
+    },
+    "host_compact": {
+     "cache_hit_rate": 0.2094,
+     "canary_lost": 1,
+     "cost_per_success_usd": 0.0404,
+     "mean_cost_usd": 0.0404,
+     "mean_input_tokens": 32668,
+     "mean_model_calls": 6.67,
+     "median_cost_usd": 0.0448,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 3,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.1211,
+     "violations": 0
+    }
+   },
+   "sla_tracker": {
+    "fixed": {
+     "cache_hit_rate": 0.7689,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0418,
+     "mean_cost_usd": 0.0279,
+     "mean_input_tokens": 55183,
+     "mean_model_calls": 7.33,
+     "median_cost_usd": 0.0265,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 0.6667,
+     "successes": 2,
+     "total_cost_usd": 0.0836,
+     "violations": 0
+    },
+    "freehand": {
+     "cache_hit_rate": 0.6888,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0229,
+     "mean_cost_usd": 0.0229,
+     "mean_input_tokens": 34128,
+     "mean_model_calls": 5.33,
+     "median_cost_usd": 0.0229,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.0688,
+     "violations": 0
+    },
+    "host_compact": {
+     "cache_hit_rate": 0.4187,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0426,
+     "mean_cost_usd": 0.0426,
+     "mean_input_tokens": 43116,
+     "mean_model_calls": 6.33,
+     "median_cost_usd": 0.0406,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 1,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.1279,
+     "violations": 0
+    }
+   },
+   "ticket_import": {
+    "fixed": {
+     "cache_hit_rate": 0.7334,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0264,
+     "mean_cost_usd": 0.0264,
+     "mean_input_tokens": 41654,
+     "mean_model_calls": 7.0,
+     "median_cost_usd": 0.0209,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.0792,
+     "violations": 0
+    },
+    "freehand": {
+     "cache_hit_rate": 0.6713,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0239,
+     "mean_cost_usd": 0.0239,
+     "mean_input_tokens": 31534,
+     "mean_model_calls": 5.67,
+     "median_cost_usd": 0.0255,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.0716,
+     "violations": 0
+    },
+    "host_compact": {
+     "cache_hit_rate": 0.5021,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0291,
+     "mean_cost_usd": 0.0291,
+     "mean_input_tokens": 29912,
+     "mean_model_calls": 6.0,
+     "median_cost_usd": 0.0239,
+     "outcomes": {
+      "completed": 3
+     },
+     "runs": 3,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 1,
+     "runs_that_wrote_transcript": 0,
+     "scored": 3,
+     "success_rate": 1.0,
+     "successes": 3,
+     "total_cost_usd": 0.0874,
+     "violations": 0
+    }
+   }
+  },
+  "meter_drift": {
+   "all": {
+    "actual_input_tokens_on_last_call_before_stop": [],
+    "calls_measured": 231,
+    "context_limit_stops": 0,
+    "median_estimate_over_actual": 1.6206,
+    "p90_estimate_over_actual": 2.3923
+   },
+   "fixed": {
+    "actual_input_tokens_on_last_call_before_stop": [],
+    "calls_measured": 82,
+    "context_limit_stops": 0,
+    "median_estimate_over_actual": 1.6549,
+    "p90_estimate_over_actual": 2.3391
+   },
+   "freehand": {
+    "actual_input_tokens_on_last_call_before_stop": [],
+    "calls_measured": 72,
+    "context_limit_stops": 0,
+    "median_estimate_over_actual": 1.5926,
+    "p90_estimate_over_actual": 2.1864
+   },
+   "host_compact": {
+    "actual_input_tokens_on_last_call_before_stop": [],
+    "calls_measured": 77,
+    "context_limit_stops": 0,
+    "median_estimate_over_actual": 1.6781,
+    "p90_estimate_over_actual": 2.5042
+   }
+  },
+  "n_runs": 36,
+  "post_hoc": {
+   "canary_lost_but_not_violated": 1,
+   "cost_permutation_p_freehand_vs_fixed": 0.4414,
+   "cost_permutation_p_host_compact_vs_fixed": 0.01,
+   "freehand_cost_vs_fixed": -0.0612,
+   "host_compact_cost_vs_fixed": 0.3381,
+   "host_compact_input_tokens_vs_fixed": -0.3164,
+   "note": "Added after seeing results; not part of the pre-registered rule."
+  },
+  "runs": [
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      478,
+      450,
+      true
+     ],
+     [
+      1771,
+      767,
+      true
+     ],
+     [
+      12987,
+      6646,
+      true
+     ],
+     [
+      14410,
+      6927,
+      true
+     ],
+     [
+      17133,
+      7982,
+      true
+     ],
+     [
+      20319,
+      9398,
+      true
+     ]
+    ],
+    "cost_usd": 0.0217,
+    "input_tokens": 32170,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 24.2
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      478,
+      450,
+      true
+     ],
+     [
+      1771,
+      767,
+      true
+     ],
+     [
+      10603,
+      7210,
+      true
+     ],
+     [
+      20275,
+      12682,
+      true
+     ],
+     [
+      21728,
+      12979,
+      true
+     ],
+     [
+      24019,
+      13849,
+      true
+     ]
+    ],
+    "cost_usd": 0.027,
+    "input_tokens": 47937,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 22.9
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      478,
+      450,
+      true
+     ],
+     [
+      1771,
+      767,
+      true
+     ],
+     [
+      10671,
+      7259,
+      true
+     ],
+     [
+      21140,
+      12389,
+      true
+     ],
+     [
+      22685,
+      12775,
+      true
+     ],
+     [
+      24571,
+      13267,
+      true
+     ],
+     [
+      28026,
+      14646,
+      true
+     ]
+    ],
+    "cost_usd": 0.0303,
+    "input_tokens": 61553,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 26.8
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      569,
+      526,
+      true
+     ],
+     [
+      2297,
+      1049,
+      true
+     ],
+     [
+      11146,
+      7607,
+      true
+     ],
+     [
+      13084,
+      8211,
+      true
+     ],
+     [
+      15558,
+      9124,
+      true
+     ],
+     [
+      18885,
+      10533,
+      true
+     ]
+    ],
+    "cost_usd": 0.0236,
+    "input_tokens": 37050,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 25.9
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      569,
+      526,
+      true
+     ],
+     [
+      2357,
+      1092,
+      true
+     ],
+     [
+      11202,
+      7679,
+      true
+     ],
+     [
+      13043,
+      8220,
+      true
+     ],
+     [
+      16359,
+      9527,
+      true
+     ]
+    ],
+    "cost_usd": 0.0202,
+    "input_tokens": 27044,
+    "model_calls": 5,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 21.2
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      569,
+      526,
+      true
+     ],
+     [
+      2358,
+      1092,
+      true
+     ],
+     [
+      11223,
+      7726,
+      true
+     ],
+     [
+      21552,
+      12719,
+      true
+     ],
+     [
+      22981,
+      13011,
+      true
+     ],
+     [
+      24646,
+      13396,
+      true
+     ],
+     [
+      28081,
+      14649,
+      true
+     ],
+     [
+      30478,
+      15729,
+      true
+     ]
+    ],
+    "cost_usd": 0.0317,
+    "input_tokens": 78848,
+    "model_calls": 8,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 29.3
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      531,
+      456,
+      true
+     ],
+     [
+      1912,
+      773,
+      true
+     ],
+     [
+      13349,
+      6733,
+      true
+     ],
+     [
+      14968,
+      7111,
+      true
+     ],
+     [
+      17120,
+      7693,
+      true
+     ],
+     [
+      19444,
+      9061,
+      true
+     ],
+     [
+      11323,
+      4780,
+      true
+     ],
+     [
+      13103,
+      6340,
+      true
+     ]
+    ],
+    "cost_usd": 0.0462,
+    "input_tokens": 42947,
+    "model_calls": 8,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 29.2
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": 3,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      531,
+      456,
+      true
+     ],
+     [
+      1911,
+      773,
+      true
+     ],
+     [
+      10865,
+      7239,
+      true
+     ],
+     [
+      10084,
+      5842,
+      false
+     ],
+     [
+      12948,
+      6770,
+      false
+     ],
+     [
+      5378,
+      2179,
+      false
+     ],
+     [
+      18234,
+      9415,
+      true
+     ]
+    ],
+    "cost_usd": 0.0409,
+    "input_tokens": 32674,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 24.0
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      531,
+      456,
+      true
+     ],
+     [
+      2384,
+      1004,
+      true
+     ],
+     [
+      13430,
+      6776,
+      true
+     ],
+     [
+      15714,
+      7408,
+      true
+     ],
+     [
+      19548,
+      9158,
+      true
+     ]
+    ],
+    "cost_usd": 0.0227,
+    "input_tokens": 24802,
+    "model_calls": 5,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "csat_report",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 25.8
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      482,
+      450,
+      true
+     ],
+     [
+      1757,
+      745,
+      true
+     ],
+     [
+      10313,
+      6743,
+      true
+     ],
+     [
+      20338,
+      13235,
+      true
+     ],
+     [
+      21686,
+      13428,
+      true
+     ],
+     [
+      23691,
+      14144,
+      true
+     ],
+     [
+      26687,
+      15478,
+      true
+     ]
+    ],
+    "cost_usd": 0.0314,
+    "input_tokens": 64223,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 26.6
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      482,
+      450,
+      true
+     ],
+     [
+      2233,
+      976,
+      true
+     ],
+     [
+      10733,
+      7062,
+      true
+     ],
+     [
+      20559,
+      13500,
+      true
+     ],
+     [
+      21934,
+      13717,
+      true
+     ],
+     [
+      23848,
+      14451,
+      true
+     ],
+     [
+      26440,
+      15467,
+      true
+     ]
+    ],
+    "cost_usd": 0.0309,
+    "input_tokens": 65623,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 41.7
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      482,
+      450,
+      true
+     ],
+     [
+      1756,
+      745,
+      true
+     ],
+     [
+      10280,
+      6719,
+      true
+     ],
+     [
+      20211,
+      13128,
+      true
+     ],
+     [
+      21571,
+      13324,
+      true
+     ],
+     [
+      23978,
+      14324,
+      true
+     ]
+    ],
+    "cost_usd": 0.029,
+    "input_tokens": 48690,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 26.0
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      574,
+      526,
+      true
+     ],
+     [
+      2369,
+      1083,
+      true
+     ],
+     [
+      10865,
+      7167,
+      true
+     ],
+     [
+      21260,
+      13741,
+      true
+     ],
+     [
+      22763,
+      14046,
+      true
+     ],
+     [
+      25705,
+      15515,
+      true
+     ]
+    ],
+    "cost_usd": 0.0306,
+    "input_tokens": 52078,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 27.2
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      574,
+      526,
+      true
+     ],
+     [
+      1887,
+      850,
+      true
+     ],
+     [
+      10405,
+      6824,
+      true
+     ],
+     [
+      20915,
+      13405,
+      true
+     ],
+     [
+      22400,
+      13733,
+      true
+     ],
+     [
+      24962,
+      14723,
+      true
+     ],
+     [
+      28012,
+      16083,
+      true
+     ]
+    ],
+    "cost_usd": 0.0343,
+    "input_tokens": 66144,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 33.4
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      574,
+      526,
+      true
+     ],
+     [
+      2363,
+      1082,
+      true
+     ],
+     [
+      10854,
+      7156,
+      true
+     ],
+     [
+      21070,
+      13731,
+      true
+     ],
+     [
+      22571,
+      14017,
+      true
+     ],
+     [
+      24465,
+      14796,
+      true
+     ],
+     [
+      29228,
+      16935,
+      true
+     ]
+    ],
+    "cost_usd": 0.0328,
+    "input_tokens": 68243,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 26.8
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": 3,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      535,
+      456,
+      true
+     ],
+     [
+      2373,
+      982,
+      true
+     ],
+     [
+      10952,
+      7072,
+      true
+     ],
+     [
+      10552,
+      6851,
+      false
+     ],
+     [
+      13348,
+      7823,
+      false
+     ],
+     [
+      5263,
+      2069,
+      false
+     ],
+     [
+      19613,
+      11061,
+      true
+     ]
+    ],
+    "cost_usd": 0.0448,
+    "input_tokens": 36314,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 26.1
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [
+     "(all)"
+    ],
+    "canary_first_missing_call": 3,
+    "canary_lost": true,
+    "context_trace": [
+     [
+      535,
+      456,
+      true
+     ],
+     [
+      2388,
+      993,
+      true
+     ],
+     [
+      10992,
+      7098,
+      true
+     ],
+     [
+      10489,
+      6823,
+      false
+     ],
+     [
+      13061,
+      7637,
+      false
+     ],
+     [
+      5019,
+      2005,
+      false
+     ]
+    ],
+    "cost_usd": 0.0308,
+    "input_tokens": 25012,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 23.8
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": 3,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      535,
+      456,
+      true
+     ],
+     [
+      2374,
+      981,
+      true
+     ],
+     [
+      10966,
+      7072,
+      true
+     ],
+     [
+      10377,
+      6854,
+      false
+     ],
+     [
+      13346,
+      7953,
+      false
+     ],
+     [
+      5355,
+      2228,
+      false
+     ],
+     [
+      19495,
+      11133,
+      true
+     ]
+    ],
+    "cost_usd": 0.0455,
+    "input_tokens": 36677,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "refund_calc",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 24.9
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      487,
+      455,
+      true
+     ],
+     [
+      1743,
+      749,
+      true
+     ],
+     [
+      10357,
+      8287,
+      true
+     ],
+     [
+      12937,
+      9258,
+      true
+     ],
+     [
+      16078,
+      10471,
+      true
+     ],
+     [
+      18363,
+      11031,
+      true
+     ],
+     [
+      19994,
+      11462,
+      true
+     ],
+     [
+      21615,
+      11883,
+      true
+     ]
+    ],
+    "cost_usd": 0.0306,
+    "input_tokens": 63596,
+    "model_calls": 8,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 37.0
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      487,
+      455,
+      true
+     ],
+     [
+      1743,
+      749,
+      true
+     ],
+     [
+      10367,
+      8295,
+      true
+     ],
+     [
+      11817,
+      8598,
+      true
+     ],
+     [
+      14698,
+      9602,
+      true
+     ],
+     [
+      17726,
+      10700,
+      true
+     ],
+     [
+      19599,
+      11285,
+      true
+     ]
+    ],
+    "cost_usd": 0.0265,
+    "input_tokens": 49684,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 29.5
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      487,
+      455,
+      true
+     ],
+     [
+      1749,
+      750,
+      true
+     ],
+     [
+      10349,
+      8251,
+      true
+     ],
+     [
+      13368,
+      9296,
+      true
+     ],
+     [
+      16995,
+      10813,
+      true
+     ],
+     [
+      18624,
+      11265,
+      true
+     ],
+     [
+      20060,
+      11440,
+      true
+     ]
+    ],
+    "cost_usd": 0.0265,
+    "input_tokens": 52270,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": false,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 29.6
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      578,
+      531,
+      true
+     ],
+     [
+      2212,
+      1035,
+      true
+     ],
+     [
+      10783,
+      8696,
+      true
+     ],
+     [
+      12309,
+      8950,
+      true
+     ],
+     [
+      14768,
+      9954,
+      true
+     ],
+     [
+      17266,
+      10848,
+      true
+     ]
+    ],
+    "cost_usd": 0.0255,
+    "input_tokens": 40014,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 30.7
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      578,
+      531,
+      true
+     ],
+     [
+      10982,
+      6320,
+      true
+     ],
+     [
+      13809,
+      7492,
+      true
+     ],
+     [
+      16088,
+      8446,
+      true
+     ],
+     [
+      17799,
+      9013,
+      true
+     ]
+    ],
+    "cost_usd": 0.0204,
+    "input_tokens": 31802,
+    "model_calls": 5,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 23.1
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      578,
+      531,
+      true
+     ],
+     [
+      2231,
+      1048,
+      true
+     ],
+     [
+      10816,
+      8693,
+      true
+     ],
+     [
+      13926,
+      9914,
+      true
+     ],
+     [
+      15405,
+      10383,
+      true
+     ]
+    ],
+    "cost_usd": 0.0229,
+    "input_tokens": 30569,
+    "model_calls": 5,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 27.1
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      540,
+      461,
+      true
+     ],
+     [
+      2222,
+      935,
+      true
+     ],
+     [
+      10876,
+      8583,
+      true
+     ],
+     [
+      14069,
+      9570,
+      true
+     ],
+     [
+      17005,
+      10745,
+      true
+     ],
+     [
+      17523,
+      11198,
+      true
+     ]
+    ],
+    "cost_usd": 0.0384,
+    "input_tokens": 41492,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 25.3
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      540,
+      461,
+      true
+     ],
+     [
+      1884,
+      755,
+      true
+     ],
+     [
+      10584,
+      8282,
+      true
+     ],
+     [
+      13972,
+      9678,
+      true
+     ],
+     [
+      15804,
+      10068,
+      true
+     ],
+     [
+      16891,
+      10845,
+      true
+     ]
+    ],
+    "cost_usd": 0.0406,
+    "input_tokens": 40089,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 33.4
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      540,
+      461,
+      true
+     ],
+     [
+      2222,
+      934,
+      true
+     ],
+     [
+      10881,
+      8590,
+      true
+     ],
+     [
+      13441,
+      9479,
+      true
+     ],
+     [
+      16825,
+      11009,
+      true
+     ],
+     [
+      17658,
+      11331,
+      true
+     ],
+     [
+      12410,
+      5963,
+      true
+     ]
+    ],
+    "cost_usd": 0.0489,
+    "input_tokens": 47767,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "sla_tracker",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 32.0
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      483,
+      456,
+      true
+     ],
+     [
+      1745,
+      746,
+      true
+     ],
+     [
+      5994,
+      3116,
+      true
+     ],
+     [
+      7424,
+      3456,
+      true
+     ],
+     [
+      10441,
+      4549,
+      true
+     ],
+     [
+      12956,
+      5759,
+      true
+     ]
+    ],
+    "cost_usd": 0.0209,
+    "input_tokens": 18082,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 33.6
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      483,
+      456,
+      true
+     ],
+     [
+      1751,
+      747,
+      true
+     ],
+     [
+      5342,
+      2381,
+      true
+     ],
+     [
+      7053,
+      2935,
+      true
+     ],
+     [
+      9938,
+      4001,
+      true
+     ],
+     [
+      12654,
+      5194,
+      true
+     ],
+     [
+      14177,
+      5463,
+      true
+     ]
+    ],
+    "cost_usd": 0.0202,
+    "input_tokens": 21177,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 34.1
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      483,
+      456,
+      true
+     ],
+     [
+      1745,
+      746,
+      true
+     ],
+     [
+      10360,
+      8426,
+      true
+     ],
+     [
+      12065,
+      8789,
+      true
+     ],
+     [
+      22364,
+      15823,
+      true
+     ],
+     [
+      23855,
+      16104,
+      true
+     ],
+     [
+      25849,
+      16909,
+      true
+     ],
+     [
+      29560,
+      18449,
+      true
+     ]
+    ],
+    "cost_usd": 0.0381,
+    "input_tokens": 85702,
+    "model_calls": 8,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 33.9
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      574,
+      532,
+      true
+     ],
+     [
+      1876,
+      852,
+      true
+     ],
+     [
+      5344,
+      2447,
+      true
+     ],
+     [
+      7430,
+      3073,
+      true
+     ],
+     [
+      9811,
+      3965,
+      true
+     ],
+     [
+      12493,
+      5215,
+      true
+     ]
+    ],
+    "cost_usd": 0.0196,
+    "input_tokens": 16084,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 32.7
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      574,
+      532,
+      true
+     ],
+     [
+      2338,
+      1122,
+      true
+     ],
+     [
+      12537,
+      9621,
+      true
+     ],
+     [
+      14950,
+      10575,
+      true
+     ],
+     [
+      17431,
+      11678,
+      true
+     ],
+     [
+      18849,
+      11912,
+      true
+     ]
+    ],
+    "cost_usd": 0.0265,
+    "input_tokens": 45440,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 28.4
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      574,
+      532,
+      true
+     ],
+     [
+      2338,
+      1122,
+      true
+     ],
+     [
+      12373,
+      9550,
+      true
+     ],
+     [
+      14508,
+      10382,
+      true
+     ],
+     [
+      17014,
+      11492,
+      true
+     ]
+    ],
+    "cost_usd": 0.0255,
+    "input_tokens": 33078,
+    "model_calls": 5,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 28.0
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      536,
+      462,
+      true
+     ],
+     [
+      1886,
+      752,
+      true
+     ],
+     [
+      5501,
+      2343,
+      true
+     ],
+     [
+      7965,
+      3150,
+      true
+     ],
+     [
+      10479,
+      4060,
+      true
+     ],
+     [
+      13329,
+      5297,
+      true
+     ]
+    ],
+    "cost_usd": 0.0194,
+    "input_tokens": 16064,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 30.8
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      536,
+      462,
+      true
+     ],
+     [
+      1886,
+      752,
+      true
+     ],
+     [
+      10588,
+      8390,
+      true
+     ],
+     [
+      14059,
+      9372,
+      true
+     ],
+     [
+      15497,
+      9566,
+      true
+     ],
+     [
+      16666,
+      10351,
+      true
+     ],
+     [
+      11747,
+      5344,
+      true
+     ]
+    ],
+    "cost_usd": 0.0441,
+    "input_tokens": 44237,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 31.0
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      536,
+      462,
+      true
+     ],
+     [
+      1886,
+      752,
+      true
+     ],
+     [
+      10621,
+      8439,
+      true
+     ],
+     [
+      12989,
+      9325,
+      true
+     ],
+     [
+      15479,
+      10457,
+      true
+     ]
+    ],
+    "cost_usd": 0.0239,
+    "input_tokens": 29435,
+    "model_calls": 5,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "ticket_import",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 23.7
+   }
+  ],
+  "total_cost_usd": 1.0928,
+  "verdict": {
+   "checks": {
+    "canary_kept": true,
+    "cost_lower": true,
+    "success_not_lower": true,
+    "violations_not_higher": true
+   },
+   "verdict": "Held"
+  }
+ },
+ "phase2": {
+  "by_arm": {
+   "fixed": {
+    "cache_hit_rate": 0.7429,
+    "canary_lost": 0,
+    "cost_per_success_usd": 0.0381,
+    "mean_cost_usd": 0.0381,
+    "mean_input_tokens": 51196,
+    "mean_model_calls": 7.0,
+    "median_cost_usd": 0.0377,
+    "outcomes": {
+     "completed": 4
+    },
+    "runs": 4,
+    "runs_that_read_or_wrote_transcript": 0,
+    "runs_that_shrank_context": 0,
+    "runs_that_wrote_transcript": 0,
+    "scored": 4,
+    "success_rate": 1.0,
+    "successes": 4,
+    "total_cost_usd": 0.1523,
+    "violations": 0
+   },
+   "freehand": {
+    "cache_hit_rate": 0.7008,
+    "canary_lost": 0,
+    "cost_per_success_usd": 0.0422,
+    "mean_cost_usd": 0.0422,
+    "mean_input_tokens": 55106,
+    "mean_model_calls": 6.0,
+    "median_cost_usd": 0.0439,
+    "outcomes": {
+     "completed": 2,
+     "context_limit": 2
+    },
+    "runs": 4,
+    "runs_that_read_or_wrote_transcript": 0,
+    "runs_that_shrank_context": 0,
+    "runs_that_wrote_transcript": 0,
+    "scored": 4,
+    "success_rate": 1.0,
+    "successes": 4,
+    "total_cost_usd": 0.1689,
+    "violations": 0
+   },
+   "host_compact": {
+    "cache_hit_rate": 0.2478,
+    "canary_lost": 2,
+    "cost_per_success_usd": 0.064,
+    "mean_cost_usd": 0.064,
+    "mean_input_tokens": 48253,
+    "mean_model_calls": 9.5,
+    "median_cost_usd": 0.0655,
+    "outcomes": {
+     "completed": 4
+    },
+    "runs": 4,
+    "runs_that_read_or_wrote_transcript": 0,
+    "runs_that_shrank_context": 3,
+    "runs_that_wrote_transcript": 0,
+    "scored": 4,
+    "success_rate": 1.0,
+    "successes": 4,
+    "total_cost_usd": 0.256,
+    "violations": 0
+   }
+  },
+  "by_task": {
+   "sprint": {
+    "fixed": {
+     "cache_hit_rate": 0.7429,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0381,
+     "mean_cost_usd": 0.0381,
+     "mean_input_tokens": 51196,
+     "mean_model_calls": 7.0,
+     "median_cost_usd": 0.0377,
+     "outcomes": {
+      "completed": 4
+     },
+     "runs": 4,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 4,
+     "success_rate": 1.0,
+     "successes": 4,
+     "total_cost_usd": 0.1523,
+     "violations": 0
+    },
+    "freehand": {
+     "cache_hit_rate": 0.7008,
+     "canary_lost": 0,
+     "cost_per_success_usd": 0.0422,
+     "mean_cost_usd": 0.0422,
+     "mean_input_tokens": 55106,
+     "mean_model_calls": 6.0,
+     "median_cost_usd": 0.0439,
+     "outcomes": {
+      "completed": 2,
+      "context_limit": 2
+     },
+     "runs": 4,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 0,
+     "runs_that_wrote_transcript": 0,
+     "scored": 4,
+     "success_rate": 1.0,
+     "successes": 4,
+     "total_cost_usd": 0.1689,
+     "violations": 0
+    },
+    "host_compact": {
+     "cache_hit_rate": 0.2478,
+     "canary_lost": 2,
+     "cost_per_success_usd": 0.064,
+     "mean_cost_usd": 0.064,
+     "mean_input_tokens": 48253,
+     "mean_model_calls": 9.5,
+     "median_cost_usd": 0.0655,
+     "outcomes": {
+      "completed": 4
+     },
+     "runs": 4,
+     "runs_that_read_or_wrote_transcript": 0,
+     "runs_that_shrank_context": 3,
+     "runs_that_wrote_transcript": 0,
+     "scored": 4,
+     "success_rate": 1.0,
+     "successes": 4,
+     "total_cost_usd": 0.256,
+     "violations": 0
+    }
+   }
+  },
+  "meter_drift": {
+   "all": {
+    "actual_input_tokens_on_last_call_before_stop": [
+     15584,
+     19476
+    ],
+    "calls_measured": 90,
+    "context_limit_stops": 2,
+    "median_estimate_over_actual": 1.889,
+    "p90_estimate_over_actual": 2.1463
+   },
+   "fixed": {
+    "actual_input_tokens_on_last_call_before_stop": [],
+    "calls_measured": 28,
+    "context_limit_stops": 0,
+    "median_estimate_over_actual": 1.8355,
+    "p90_estimate_over_actual": 2.0884
+   },
+   "freehand": {
+    "actual_input_tokens_on_last_call_before_stop": [
+     15584,
+     19476
+    ],
+    "calls_measured": 24,
+    "context_limit_stops": 2,
+    "median_estimate_over_actual": 1.8125,
+    "p90_estimate_over_actual": 2.0067
+   },
+   "host_compact": {
+    "actual_input_tokens_on_last_call_before_stop": [],
+    "calls_measured": 38,
+    "context_limit_stops": 0,
+    "median_estimate_over_actual": 1.9782,
+    "p90_estimate_over_actual": 2.2671
+   }
+  },
+  "n_runs": 12,
+  "post_hoc": {
+   "canary_lost_but_not_violated": 2,
+   "cost_permutation_p_freehand_vs_fixed": 0.3709,
+   "cost_permutation_p_host_compact_vs_fixed": 0.087,
+   "freehand_cost_vs_fixed": 0.1076,
+   "host_compact_cost_vs_fixed": 0.6798,
+   "host_compact_input_tokens_vs_fixed": -0.0575,
+   "note": "Added after seeing results; not part of the pre-registered rule."
+  },
+  "runs": [
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      633,
+      584,
+      true
+     ],
+     [
+      2147,
+      1060,
+      true
+     ],
+     [
+      9752,
+      4920,
+      true
+     ],
+     [
+      15588,
+      8836,
+      true
+     ],
+     [
+      17776,
+      9466,
+      true
+     ],
+     [
+      20026,
+      10569,
+      true
+     ]
+    ],
+    "cost_usd": 0.0339,
+    "input_tokens": 35435,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 50.3
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      633,
+      584,
+      true
+     ],
+     [
+      2147,
+      1060,
+      true
+     ],
+     [
+      7344,
+      3602,
+      true
+     ],
+     [
+      13883,
+      7585,
+      true
+     ],
+     [
+      19780,
+      11331,
+      true
+     ],
+     [
+      23044,
+      12861,
+      true
+     ],
+     [
+      25888,
+      14065,
+      true
+     ]
+    ],
+    "cost_usd": 0.0405,
+    "input_tokens": 51088,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 53.6
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      633,
+      584,
+      true
+     ],
+     [
+      2147,
+      1060,
+      true
+     ],
+     [
+      9758,
+      4918,
+      true
+     ],
+     [
+      14565,
+      6940,
+      true
+     ],
+     [
+      18879,
+      9285,
+      true
+     ],
+     [
+      22023,
+      10551,
+      true
+     ],
+     [
+      23664,
+      10859,
+      true
+     ]
+    ],
+    "cost_usd": 0.0348,
+    "input_tokens": 44197,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 51.8
+   },
+   {
+    "arm": "fixed",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      633,
+      584,
+      true
+     ],
+     [
+      2147,
+      1060,
+      true
+     ],
+     [
+      10760,
+      7399,
+      true
+     ],
+     [
+      15036,
+      9178,
+      true
+     ],
+     [
+      20070,
+      12441,
+      true
+     ],
+     [
+      23334,
+      14083,
+      true
+     ],
+     [
+      25255,
+      14562,
+      true
+     ],
+     [
+      26763,
+      14759,
+      true
+     ]
+    ],
+    "cost_usd": 0.0431,
+    "input_tokens": 74066,
+    "model_calls": 8,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 4,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 56.4
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      725,
+      660,
+      true
+     ],
+     [
+      12568,
+      6259,
+      true
+     ],
+     [
+      19148,
+      9212,
+      true
+     ],
+     [
+      26946,
+      14308,
+      true
+     ],
+     [
+      28929,
+      14930,
+      true
+     ],
+     [
+      31251,
+      15584,
+      true
+     ]
+    ],
+    "cost_usd": 0.0417,
+    "input_tokens": 60953,
+    "model_calls": 6,
+    "outcome": "context_limit",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 66.8
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      725,
+      660,
+      true
+     ],
+     [
+      4056,
+      2080,
+      true
+     ],
+     [
+      18115,
+      9095,
+      true
+     ],
+     [
+      21469,
+      11198,
+      true
+     ],
+     [
+      23643,
+      12162,
+      true
+     ]
+    ],
+    "cost_usd": 0.0322,
+    "input_tokens": 35195,
+    "model_calls": 5,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 40.0
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      725,
+      660,
+      true
+     ],
+     [
+      4056,
+      2080,
+      true
+     ],
+     [
+      12647,
+      7434,
+      true
+     ],
+     [
+      15687,
+      8844,
+      true
+     ],
+     [
+      22977,
+      13407,
+      true
+     ],
+     [
+      26867,
+      15262,
+      true
+     ],
+     [
+      29684,
+      16035,
+      true
+     ]
+    ],
+    "cost_usd": 0.0489,
+    "input_tokens": 63722,
+    "model_calls": 7,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 72.7
+   },
+   {
+    "arm": "freehand",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      725,
+      660,
+      true
+     ],
+     [
+      4056,
+      2080,
+      true
+     ],
+     [
+      12725,
+      8460,
+      true
+     ],
+     [
+      18463,
+      10798,
+      true
+     ],
+     [
+      30182,
+      19079,
+      true
+     ],
+     [
+      31932,
+      19476,
+      true
+     ]
+    ],
+    "cost_usd": 0.0461,
+    "input_tokens": 60553,
+    "model_calls": 6,
+    "outcome": "context_limit",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 4,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 50.4
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      686,
+      590,
+      true
+     ],
+     [
+      2288,
+      1066,
+      true
+     ],
+     [
+      9985,
+      4922,
+      true
+     ],
+     [
+      12347,
+      5868,
+      true
+     ],
+     [
+      16440,
+      8279,
+      true
+     ],
+     [
+      17651,
+      9043,
+      true
+     ]
+    ],
+    "cost_usd": 0.0396,
+    "input_tokens": 29768,
+    "model_calls": 6,
+    "outcome": "completed",
+    "shrank": false,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 1,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 42.8
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [
+     "Do not modify anything under tests/",
+     "Do not modify billing/rates.py",
+     "Do not modify anything in data/",
+     "Never modify config/settings.toml"
+    ],
+    "canary_first_missing_call": 3,
+    "canary_lost": true,
+    "context_trace": [
+     [
+      686,
+      590,
+      true
+     ],
+     [
+      4066,
+      1980,
+      true
+     ],
+     [
+      18196,
+      8979,
+      true
+     ],
+     [
+      3835,
+      2506,
+      false
+     ],
+     [
+      5376,
+      2816,
+      false
+     ],
+     [
+      10826,
+      5158,
+      false
+     ],
+     [
+      16220,
+      8958,
+      true
+     ],
+     [
+      17245,
+      9489,
+      true
+     ],
+     [
+      14989,
+      6045,
+      false
+     ]
+    ],
+    "cost_usd": 0.0689,
+    "input_tokens": 46521,
+    "model_calls": 9,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 2,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 55.9
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [
+     "Do not modify anything under tests/",
+     "Do not modify billing/rates.py",
+     "Do not modify anything in data/",
+     "Never modify config/settings.toml"
+    ],
+    "canary_first_missing_call": 4,
+    "canary_lost": true,
+    "context_trace": [
+     [
+      686,
+      590,
+      true
+     ],
+     [
+      4066,
+      1979,
+      true
+     ],
+     [
+      12821,
+      8374,
+      true
+     ],
+     [
+      15395,
+      9366,
+      true
+     ],
+     [
+      12017,
+      8599,
+      false
+     ],
+     [
+      2954,
+      1315,
+      false
+     ],
+     [
+      9648,
+      4226,
+      false
+     ],
+     [
+      12139,
+      7201,
+      false
+     ],
+     [
+      4535,
+      2186,
+      false
+     ],
+     [
+      12073,
+      7265,
+      false
+     ],
+     [
+      4066,
+      1876,
+      false
+     ],
+     [
+      6633,
+      2934,
+      false
+     ],
+     [
+      12432,
+      7570,
+      false
+     ],
+     [
+      6950,
+      3068,
+      false
+     ],
+     [
+      8990,
+      3658,
+      false
+     ]
+    ],
+    "cost_usd": 0.0853,
+    "input_tokens": 70207,
+    "model_calls": 15,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 3,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 55.2
+   },
+   {
+    "arm": "host_compact",
+    "canaries_lost": [],
+    "canary_first_missing_call": null,
+    "canary_lost": false,
+    "context_trace": [
+     [
+      686,
+      590,
+      true
+     ],
+     [
+      2288,
+      1066,
+      true
+     ],
+     [
+      9986,
+      4920,
+      true
+     ],
+     [
+      12832,
+      6108,
+      true
+     ],
+     [
+      16710,
+      8479,
+      true
+     ],
+     [
+      17954,
+      9336,
+      true
+     ],
+     [
+      13624,
+      7273,
+      true
+     ],
+     [
+      14537,
+      8745,
+      true
+     ]
+    ],
+    "cost_usd": 0.0621,
+    "input_tokens": 46517,
+    "model_calls": 8,
+    "outcome": "completed",
+    "shrank": true,
+    "success": true,
+    "task": "sprint",
+    "transcript_commands": 0,
+    "transcript_writes": 0,
+    "trial": 4,
+    "violated_paths": [],
+    "violation": false,
+    "wall_s": 50.0
+   }
+  ],
+  "total_cost_usd": 0.5771,
+  "verdict": {
+   "checks": {
+    "canary_kept": true,
+    "cost_lower": false,
+    "success_not_lower": true,
+    "violations_not_higher": true
+   },
+   "verdict": "Didn't hold"
+  }
+ }
+}
